@@ -133,11 +133,7 @@
 								<span>{fasesPedido[pedido.fase]?.actual}</span>
 							</button>
 						{/snippet}
-						{#snippet meta()}
-							<p>
-								{pedido.catalogo.descripcion || 'Sin descripción'}
-							</p>
-						{/snippet}
+						{#snippet meta()}{/snippet}
 						{#snippet titulo()}
 							<div class="titulo">
 								<strong>
@@ -146,8 +142,9 @@
 							</div>
 						{/snippet}
 						{#snippet contenido()}
-							<span class="precio" class:text-danger={pedido.precio_unitario == null}>
-								{pedido.cantidad} x
+							<span class:text-danger={pedido.precio_unitario == null}>
+								{pedido.catalogo.descripcion || 'Sin descripción'}
+								{pedido.cantidad}x
 								{formatMoneda(pedido.precio_unitario, pedido.moneda)}
 							</span>
 							<b class="subtotal">

@@ -91,4 +91,8 @@
 		flex-wrap: wrap;
 		gap: var(--y);
 	}
+	.contenedor input, select {
+		width: 100%;
+		max-width: var(--g);
+	}
 </style>

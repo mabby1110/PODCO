@@ -259,23 +259,21 @@
 					<button class="jelly rojo" onclick={() => StorePedidoEditar.pop(pedido.id)}>✕</button>
 				{/snippet}
 				{#snippet meta()}
-					<div class="enlaces">
-						{#if pedido.id_oportunidad}
-							<a href="/oportunidades/{pedido.id_oportunidad}" onclick={(e) => e.stopPropagation()}>
-								Op {pedido.oportunidades?.clientes?.razon_social ||
-									pedido.oportunidades?.clientes?.nombre_comercial}
-							</a>
-						{/if}
-					</div>
+					{#if pedido.id_oportunidad && recuentoAgrupaciones.length != 1}
+						<a href="/oportunidades/{pedido.id_oportunidad}" onclick={(e) => e.stopPropagation()}>
+							Op {pedido.oportunidades?.clientes?.razon_social ||
+								pedido.oportunidades?.clientes?.nombre_comercial}
+						</a>
+					{/if}
 				{/snippet}
 				{#snippet titulo()}
 					<div class="badge" style={fasesPedido[pedido.fase]?.estilo}>
 						<span>{fasesPedido[pedido.fase]?.actual}</span>
 					</div>
 					<strong class="codigo">{pedido.catalogo?.codigo || 'Sin código'}</strong>
-					<strong class="codigo">{pedido.catalogo?.descripcion || 'Sin descripción'}</strong>
 				{/snippet}
 				{#snippet contenido()}
+					<span class="codigo">{pedido.catalogo.descripcion}</span>
 					{#if pedido.fase <= 2}
 						<input
 							type="number"
@@ -299,9 +297,6 @@
 								bind:value={pedido.precio_unitario}
 							/>
 						</div>
-						<span class="input-moneda">
-							{pedido.moneda}
-						</span>
 						<BindableSelect
 							bind:value={pedido.ref}
 							list={['FASTRAQ', 'Lista de precios']}
@@ -313,9 +308,8 @@
 						</div>
 					{:else}
 						<span class="precio" class:text-danger={pedido.precio_unitario == null}>
-							{pedido.cantidad} x
-							{formatMoneda(pedido.precio_unitario, pedido.moneda)}
-						</span>
+							{pedido.cantidad}x{formatMoneda(pedido.precio_unitario, pedido.moneda)}</span
+						>
 						<b class="subtotal">
 							{formatMoneda((pedido.precio_unitario || 0) * (pedido.cantidad || 0), pedido.moneda)}
 						</b>
@@ -398,11 +392,11 @@
 		{#each productos as producto}
 			<ItemLista>
 				{#snippet titulo()}
-					<span class="codigo">{producto.producto.descripcion}</span>
 					<span class="codigo">{producto.producto.codigo}</span>
 				{/snippet}
 
 				{#snippet contenido()}
+					<span class="codigo">{producto.producto.descripcion}</span>
 					<div class="contador">
 						<input
 							type="number"
@@ -469,17 +463,9 @@
 	}
 
 	/* tarjeta pedido */
-
-	.enlaces {
-		font-size: small;
-	}
 	.total {
 		display: flex;
 		justify-content: flex-end;
-	}
-	.producto {
-		display: flex;
-		justify-content: space-between;
 	}
 	.contador {
 		display: flex;

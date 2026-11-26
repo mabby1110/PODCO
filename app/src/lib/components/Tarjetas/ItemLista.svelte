@@ -51,22 +51,17 @@
 			{@render acciones()}
 		</div>
 	{/if}
-	<div
-		role="button"
-		tabindex="0"
-		onclick={handleClick}
-		onkeydown={handleKeydown}
-		{style}
-		class="item-lista"
-	>
-		<div class="titulo">
+	<div {style} class="item">
+		<div class="header">
 			{#if titulo}
-				{@render titulo()}
-				{#if meta}
-					<div class="meta">
-						{@render meta()}
-					</div>
-				{/if}
+				<div class="titulo">
+					{@render titulo()}
+				</div>
+			{/if}
+		</div>
+		<div class="meta">
+			{#if meta}
+				{@render meta()}
 			{/if}
 		</div>
 		<div class="contenido">
@@ -82,28 +77,40 @@
 		display: flex;
 		gap: var(--a);
 		cursor: pointer;
+		align-items: baseline;
 	}
-	.item-lista {
+	.item {
 		flex-grow: 1;
-	}
-	.meta-acciones {
-		display: flex;
-		flex-direction: column;
-		gap: var(--a);
-	}
-	.titulo {
 		display: grid;
-		grid-template-columns: 1fr 3fr;
-		gap: var(--a);
+		grid-template-columns: repeat(auto-fit, minmax(var(--f), 1fr));
+		gap: var(--y);
 	}
-	.contenido {
+
+	.header {
 		display: flex;
 		flex-wrap: wrap;
+		gap: var(--y);
+	}
+	.titulo {
+		display: flex;
+		gap: var(--y);
 		align-items: baseline;
-		gap: var(--a);
+	}
+	.meta {
+		display: flex;
+	}
+	.contenido {
+		grid-column: span 3;
+		align-items: baseline;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(var(--g), 1fr));
+		gap: var(--y);
+	}
+	.contenido > :global(:first-child) {
+		grid-column: 1 / end;
 	}
 	.contenido > :global(:last-child) {
-		flex-grow: 1;
 		text-align: end;
+		grid-column: -1 / -2;
 	}
 </style>
