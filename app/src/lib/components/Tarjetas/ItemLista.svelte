@@ -21,28 +21,6 @@
 		ocultarAcciones?: boolean;
 		onclick?: (e: MouseEvent | KeyboardEvent) => void;
 	} = $props();
-
-	let show = $state(false);
-
-	function handleNavigationClick(e: MouseEvent) {
-		e.stopPropagation();
-		goto(href);
-	}
-
-	// Actualizamos la función para recibir el evento
-	function handleClick(e: MouseEvent | KeyboardEvent) {
-		const manejado = onclick?.(e);
-		if (manejado === false || !onclick) {
-			show = !show;
-		}
-	}
-
-	function handleKeydown(e: KeyboardEvent) {
-		if (e.key === 'Enter' || e.key === ' ') {
-			e.preventDefault();
-			handleClick(e);
-		}
-	}
 </script>
 
 <div class="contenedor-item">
@@ -57,18 +35,18 @@
 				<div class="titulo">
 					{@render titulo()}
 				</div>
+				{#if meta}
+					<div class="meta">
+						{@render meta()}
+					</div>
+				{/if}
 			{/if}
 		</div>
-		<div class="meta">
-			{#if meta}
-				{@render meta()}
-			{/if}
-		</div>
-		<div class="contenido">
-			{#if contenido}
+		{#if contenido}
+			<div class="contenido">
 				{@render contenido()}
-			{/if}
-		</div>
+			</div>
+		{/if}
 	</div>
 </div>
 
@@ -76,41 +54,56 @@
 	.contenedor-item {
 		display: flex;
 		gap: var(--a);
-		cursor: pointer;
 		align-items: baseline;
+	}
+	.meta-acciones {
+		display: flex;
+		flex-direction: column;
+		justify-content: baseline;
+		gap: var(--y);
 	}
 	.item {
 		flex-grow: 1;
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(var(--f), 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(var(--h), 1fr));
 		gap: var(--y);
 	}
-
-	.header {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--y);
-	}
-	.titulo {
-		display: flex;
-		gap: var(--y);
-		align-items: baseline;
+	.item > :last-child {
+		grid-column: span 2;
 	}
 	.meta {
-		display: flex;
+		width: 100%;
+	}
+	.titulo {
 	}
 	.contenido {
-		grid-column: span 3;
-		align-items: baseline;
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(var(--g), 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(var(--f), 1fr));
+		grid-auto-flow: dense;
 		gap: var(--y);
 	}
-	.contenido > :global(:first-child) {
-		grid-column: 1 / end;
+	/* Evita que inputs o textos largos fuercen la columna más allá de 1fr */
+	.contenido > :global(*) {
+		min-width: 0;
 	}
+
+	/* 1. Primer hijo: de inicio a fin de la fila */
+	.contenido > :global(:first-child) {
+		grid-column: 1 / -1;
+	}
+
+	/* 2. Resto según su clase */
+	.contenido > :global(.span-2) {
+		grid-column: span 2;
+	}
+
+	.contenido > :global(.span-3) {
+		grid-column: span 3;
+	}
+
+	/* 3. Último hijo: última columna de la derecha (mayor especificidad que .span-*) */
 	.contenido > :global(:last-child) {
+		grid-column: -2 / -1;
 		text-align: end;
-		grid-column: -1 / -2;
 	}
 </style>

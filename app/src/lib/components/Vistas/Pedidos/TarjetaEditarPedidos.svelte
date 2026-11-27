@@ -256,7 +256,13 @@
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<ItemLista>
 				{#snippet acciones()}
-					<button class="jelly rojo" onclick={() => StorePedidoEditar.pop(pedido.id)}>✕</button>
+					<button
+						class="badge rojo"
+						style={fasesPedido[pedido.fase]?.estilo}
+						onclick={() => StorePedidoEditar.pop(pedido.id)}
+					>
+						✕ {fasesPedido[pedido.fase]?.actual}
+					</button>
 				{/snippet}
 				{#snippet meta()}
 					{#if pedido.id_oportunidad && recuentoAgrupaciones.length != 1}
@@ -267,13 +273,10 @@
 					{/if}
 				{/snippet}
 				{#snippet titulo()}
-					<div class="badge" style={fasesPedido[pedido.fase]?.estilo}>
-						<span>{fasesPedido[pedido.fase]?.actual}</span>
-					</div>
 					<strong class="codigo">{pedido.catalogo?.codigo || 'Sin código'}</strong>
 				{/snippet}
 				{#snippet contenido()}
-					<span class="codigo">{pedido.catalogo.descripcion}</span>
+					<span>{pedido.catalogo.descripcion}</span>
 					{#if pedido.fase <= 2}
 						<input
 							type="number"
@@ -284,7 +287,7 @@
 							placeholder="Cantidad"
 							bind:value={pedido.cantidad}
 						/>
-						<div class="input-moneda">
+						<div class="input-moneda span-2">
 							<span class="simbolo">$</span>
 							<input
 								id="pu"
@@ -477,9 +480,6 @@
 		background-color: transparent;
 		align-self: center;
 	}
-	input {
-		max-width: var(--f);
-	}
 	/* inputs */
 	.input-moneda {
 		position: relative;
@@ -522,14 +522,5 @@
 		color: #94a3b8;
 		font-style: italic;
 		margin-bottom: 1rem;
-	}
-	.badge {
-		border-radius: 99px;
-		background: #f1f5f9;
-		height: fit-content;
-		padding: 4px 8px;
-		text-align: center;
-		width: fit-content;
-		font-size: small;
 	}
 </style>
