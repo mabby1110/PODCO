@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { formatDateToReadable } from "$lib/utils/util";
+
 	type Partida = {
 		descripcion: string;
 		cantidad: number;
@@ -40,8 +42,6 @@
 		oportunidad,
 		empresa,
 		contacto,
-		lugar,
-		fecha,
 		atencion,
 		tiempoEntrega,
 		formaEmbarque,
@@ -58,7 +58,8 @@
 	const necesidades = $derived(oportunidad.necesidades);
 	const folio = $derived(oportunidad.id);
 	const referencia = $derived(oportunidad.motivo);
-
+	const lugar = "Guadalajara, Jalisco, México"
+	const fecha = formatDateToReadable(new Date());
 	const IVA = 0.16;
 	const MIN_FILAS_PARTIDAS = 5;
 	let loading = $state(false);

@@ -1,3 +1,9 @@
+/*
+
+Usa la api del diario oficial de la federacion para obtener el tipo de cambio actual MX@USD
+
+*/
+
 const SIDOF_INDICADORES = 'https://sidof.segob.gob.mx/dof/sidof/indicadores';
 const DOF_INDICADORES_XML = [
 	'https://dof.gob.mx/indicadores.xml',

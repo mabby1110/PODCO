@@ -105,5 +105,6 @@
 	.contenido > :global(:last-child) {
 		grid-column: -2 / -1;
 		text-align: end;
+		align-self: center;
 	}
 </style>

@@ -33,7 +33,7 @@
 		<Controles>
 			{#snippet header()}
 				<ExportarCSV {lista_ordenada} />
-				<button onclick={() => appState.toggleModalActivity()} class="link">+Actividad</button>
+				<button onclick={() => StoreAplicacion.set('modal_nueva_actividad', true)} class="link">+Actividad</button>
 				<button onclick={() => StoreAplicacion.toggle('retraer')} class="link"
 					>{StoreAplicacion.value.retraer ? 'retraer' : 'expandir'}</button
 				>

@@ -1,4 +1,9 @@
-// lib/utils/agenda.ts
+/*
+lib/utils/agenda.ts
+
+funciones para las vistas de calendario
+
+*/
 const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const fullMonths = [
 	'Enero',

@@ -31,37 +31,37 @@ export const actions: Actions = {
 		}
 
 		// Insertamos en el Historial
-		const { data: historial, error: errorHistorial } = await supabase
-			.from('historial')
-			.insert([
-				{
-					id: generateId('BMS-H'),
-					id_agente: user?.id,
-					tipo_objeto: 'actividades',
-					id_objeto: result.id,
-					accion: 'add',
-					cambios: data
-				}
-			])
-			.select()
-			.single();
-		if (errorHistorial) console.error('Fallo al registrar historial:', errorHistorial);
-		console.log('\nhistorial creado:\n', historial);
+		// const { data: historial, error: errorHistorial } = await supabase
+		// 	.from('historial')
+		// 	.insert([
+		// 		{
+		// 			id: generateId('BMS-H'),
+		// 			id_agente: user?.id,
+		// 			tipo_objeto: 'actividades',
+		// 			id_objeto: result.id,
+		// 			accion: 'add',
+		// 			cambios: data
+		// 		}
+		// 	])
+		// 	.select()
+		// 	.single();
+		// if (errorHistorial) console.error('Fallo al registrar historial:', errorHistorial);
+		// console.log('\nhistorial creado:\n', historial);
 
 		// Filtro e Insert en Notificaciones
-		const { data: notificacion, error: errorNotif } = await supabase
-			.from('notificaciones')
-			.insert([
-				{
-					id: generateId('BMS-N'),
-					id_agente: user?.id,
-					id_historial: historial.id
-				}
-			])
-			.select()
-			.single();
-		if (errorNotif) console.error('Fallo al registrar notificación:', errorNotif);
-		console.log('\nNotificación creada:\n', notificacion);
+		// const { data: notificacion, error: errorNotif } = await supabase
+		// 	.from('notificaciones')
+		// 	.insert([
+		// 		{
+		// 			id: generateId('BMS-N'),
+		// 			id_agente: user?.id,
+		// 			id_historial: historial.id
+		// 		}
+		// 	])
+		// 	.select()
+		// 	.single();
+		// if (errorNotif) console.error('Fallo al registrar notificación:', errorNotif);
+		// console.log('\nNotificación creada:\n', notificacion);
 
 		return { success: true, id: result.id };
 	},

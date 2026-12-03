@@ -3,7 +3,7 @@
 	import { fasesActividad } from '$lib';
 	import TarjetaPrevista from '$lib/components/Tarjetas/TarjetaPrevista.svelte';
 	import { formatDateFull, parseDateTimeLocal } from '$lib/utils/agenda';
-	import { formatDateToReadable, getStyleForPhase } from '$lib/utils/util';
+	import { formatDateToReadable } from '$lib/utils/util';
 
 	let { actividad } = $props();
 	let fase = $derived(fasesActividad[actividad.fase]);

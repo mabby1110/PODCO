@@ -64,7 +64,7 @@
 	});
 </script>
 
-<div class="contenedor">
+<div class="contenedor span-2">
 	<select class="milk" bind:value={selected} {required} aria-label={title}>
 		<option value="" disabled>{defaultValue ?? 'Selecciona una opción'}</option>
 		{#each list as item (item)}
@@ -88,7 +88,6 @@
 <style>
 	.contenedor {
 		display: flex;
-		flex-wrap: wrap;
 		gap: var(--y);
 	}
 	.contenedor input, select {

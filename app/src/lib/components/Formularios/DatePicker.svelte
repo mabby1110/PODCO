@@ -1,12 +1,10 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { addMinutes } from '$lib/utils/agenda';
-	import { procesarDatosReactivos } from '$lib/utils/filtro';
+	import { procesarDatosReactivos } from '$lib/utils/ahora_modlist_borrar_filtro';
 	import DatePickerCard from './DatePickerCard.svelte';
 
-	let { title = '' } = $props<{
-		title?: string;
-	}>();
+	let { title = '' }:{title?: string;} = $props();
 
 	let inicio = $state('');
 	let fin = $state('');

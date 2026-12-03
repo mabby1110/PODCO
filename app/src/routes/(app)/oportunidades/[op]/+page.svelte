@@ -7,6 +7,8 @@
 	import { profile } from '$lib/stores/profileStore.svelte';
 	import { fasesOportunidad } from '$lib';
 	import { StorePedidoNuevo } from '$lib/stores/pedidos/StorePedidoNuevo.svelte';
+	import { formatDateToReadable } from '$lib/utils/util';
+	import { StoreAplicacion } from '$lib/stores/app/StoreAplicacion.svelte';
 	import Card from '$lib/components/Tarjetas/Card.svelte';
 	import CustomInput from '$lib/components/Formularios/CustomInput.svelte';
 	import DatePicker from '$lib/components/Formularios/DatePicker.svelte';
@@ -17,11 +19,8 @@
 	import SubirAdjunto from '$lib/components/Vistas/Documentos/SubirAdjunto.svelte';
 	import Entradas from '$lib/components/Acciones/Entradas.svelte';
 	import TarjetaPotencialDeVenta from '$lib/components/Vistas/Pedidos/TarjetaPotencialDeVenta.svelte';
-	import TarjetaPedidoCotizado from '$lib/components/Vistas/Pedidos/TarjetaPedidoCotizado.svelte';
 	import TarjetaPedidoVenta from '$lib/components/Vistas/Pedidos/TarjetaPedidoVenta.svelte';
-	import { formatDateToReadable } from '$lib/utils/util';
 	import RequisitoDeGastos from '$lib/components/Formularios/RequisitoDeGastos.svelte';
-	import { StoreAplicacion } from '$lib/stores/app/StoreAplicacion.svelte';
 	import Cotizacion from '$lib/components/Tarjetas/Cotizacion.svelte';
 
 	onMount(() => StorePedidoEditar.toggleModal(false));

@@ -8,7 +8,7 @@
 	import FormSelectAgente from '$lib/components/Formularios/FormSelectAgente.svelte';
 	import FormSelectMotivo from '$lib/components/Formularios/FormSelectMotivo.svelte';
 	import RequisitoDeGastos from '$lib/components/Formularios/RequisitoDeGastos.svelte';
-	import { appState } from '$lib/stores/appState.svelte';
+	import { StoreAplicacion } from '$lib/stores/app/StoreAplicacion.svelte';
 	import { StoreEntradas } from '$lib/stores/StoreEntradas.svelte';
 
 	let objetivo = $state('');
@@ -16,22 +16,23 @@
 	let agenteSeleccionado = $state<string>('');
 
 	function closeAndClear() {
-		appState.toggleModalActivity();
+		StoreAplicacion.set('modal_nueva_actividad', false);
 		StoreEntradas.clearStore();
 	}
 </script>
 
-{#if $appState.ModalActivity}
+{#if StoreAplicacion.value.modal_nueva_actividad}
 	<div
 		class="overlay honey"
 		role="button"
 		tabindex="0"
-		onkeydown={(e) => e.key === 'Escape' && appState.toggleModalActivity()}
+		onkeydown={(e) => e.key === 'Escape' && closeAndClear()}
 	>
-		<div class="modal" role="dialog" tabindex="-1">
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
+		<div class="modal" onclick={(e) => e.stopPropagation()} role="dialog" tabindex="-1">
 			<div class="modal-header">
 				<h2>Nueva Actividad</h2>
-				<button class="close" onclick={() => appState.toggleModalActivity()}>✕</button>
+				<button class="close" onclick={() => StoreAplicacion.set('modal_nueva_actividad', false)}>✕</button>
 			</div>
 			<form
 				method="POST"
@@ -39,7 +40,6 @@
 				use:enhance={() => {
 					return async ({ result, update }) => {
 						if (result.type === 'success' && result.data?.id) {
-							appState.toggleModalActivity();
 							StoreEntradas.onSuccess?.(result.data.id as string);
 							closeAndClear();
 							invalidateAll();

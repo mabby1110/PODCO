@@ -4,7 +4,6 @@
 	import { draggable } from '$lib/actions/dnd';
 	import { appState } from '$lib/stores/appState.svelte';
 	import { profile } from '$lib/stores/profileStore.svelte';
-	import { getStyleForPhase } from '$lib/utils/util';
 
 	let { event } = $props();
 	const { clientes, agentes } = $derived(page.data);

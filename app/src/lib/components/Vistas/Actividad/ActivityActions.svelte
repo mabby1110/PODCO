@@ -1,12 +1,10 @@
 <script lang="ts">
-	import { getStyleForPhase } from '$lib/utils/util';
-	import ActivityOptionalSubmit from './ActivityOptionalSubmit.svelte';
-	import { agregarEntrada, concatStrings } from '$lib/utils/cardActions';
 	import FormActions from '$lib/components/Formularios/FormActions.svelte';
 	import FormInput from '$lib/components/Formularios/FormInput.svelte';
 	import { fasesActividad } from '$lib';
 	import FormOptionalSubmit from '$lib/components/Formularios/FormOptionalSubmit.svelte';
 	import NavButton from '$lib/components/Acciones/NavButton.svelte';
+	import { StoreAplicacion } from '$lib/stores/app/StoreAplicacion.svelte';
 
 	let {
 		actividad,
@@ -29,6 +27,7 @@
 
 	function handleSuccess() {
 		nuevaObservacion = '';
+		StoreAplicacion.set('modal_nueva_actividad', false);
 	}
 </script>
 
