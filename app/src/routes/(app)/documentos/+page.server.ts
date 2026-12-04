@@ -72,7 +72,7 @@ export const actions: Actions = {
 					id_agrupacion,
 					id_cotizacion: doc_cotizacion.id,
 					cliente_final: cliente_final || '',
-					atencion: cliente_final || '',
+					atencion: atencion || '',
 					id_agente: user.id
 				}));
 

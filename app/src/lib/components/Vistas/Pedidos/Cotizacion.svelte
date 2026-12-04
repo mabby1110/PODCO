@@ -1,21 +1,30 @@
+<!-- Cotizacion.svelte -->
 <script lang="ts">
-	import { formatDateToReadable } from "$lib/utils/util";
+	import { formatDateToReadable } from '$lib/utils/util';
 
-	type Partida = {
-		descripcion: string;
+	export type Partida = {
+		descripcion?: string | null;
 		cantidad: number;
-		precio_unitario: number;
+		precio_unitario: number | null;
 	};
 
-	type Cliente = {
+	export type Cliente = {
 		nombre_comercial?: string | null;
 		razon_social?: string | null;
 		ubicacion?: string | null;
 	};
 
-	type Pedido = Partida & { fase: number };
+	export type Pedido = Partida & {
+		id?: string;
+		fase: number;
+		id_agrupacion?: string | null;
+		id_cotizacion?: string | null;
+		moneda?: string | null;
+		catalogo?: { descripcion?: string | null; codigo?: string | null } | null;
+		observaciones?: string | null;
+	};
 
-	type Oportunidad = {
+	export type Oportunidad = {
 		id: string;
 		pedidos: Pedido[];
 		clientes: Cliente;
@@ -23,8 +32,10 @@
 		motivo: string;
 	};
 
-	type Props = {
+	export type Props = {
 		oportunidad: Oportunidad;
+		pedidos?: Pedido[];
+		nombreGrupo?: string;
 		empresa?: string;
 		contacto?: string;
 		direccion?: string;
@@ -40,8 +51,14 @@
 
 	let {
 		oportunidad,
+		pedidos,
+		nombreGrupo,
 		empresa,
 		contacto,
+		direccion: direccionProp,
+		folio: folioProp,
+		lugar = 'Guadalajara, Jalisco, México',
+		fecha = formatDateToReadable(new Date()),
 		atencion,
 		tiempoEntrega,
 		formaEmbarque,
@@ -49,49 +66,45 @@
 		condicionesPago
 	}: Props = $props();
 
-	// Desglose de la oportunidad
-	const partidas = $derived(oportunidad.pedidos.filter((p) => p.fase == 3));
+	const partidas = $derived(pedidos ?? oportunidad.pedidos.filter((p) => p.fase == 3));
 	const cliente = $derived(
-		oportunidad.clientes.nombre_comercial || oportunidad.clientes.razon_social
+		oportunidad.clientes?.nombre_comercial || oportunidad.clientes?.razon_social || ''
 	);
-	const direccion = $derived(oportunidad.clientes.ubicacion)
+	const direccion = $derived(direccionProp ?? oportunidad.clientes?.ubicacion ?? '');
 	const necesidades = $derived(oportunidad.necesidades);
-	const folio = $derived(oportunidad.id);
+	const folio = $derived(folioProp ?? oportunidad.id);
 	const referencia = $derived(oportunidad.motivo);
-	const lugar = "Guadalajara, Jalisco, México"
-	const fecha = formatDateToReadable(new Date());
+
 	const IVA = 0.16;
-	const MIN_FILAS_PARTIDAS = 5;
 	let loading = $state(false);
 
+	function normalizarMoneda(m: string | null | undefined): string {
+		if (!m) return 'USD';
+		const code = m.toUpperCase();
+		return code === 'MX' ? 'MXN' : code;
+	}
+
+	const monedaGrupo = $derived(normalizarMoneda(partidas[0]?.moneda));
+
 	const partidasNormalizadas = $derived(
-		partidas.map((p) => {
-			const pedido = p as Partida & {
-				catalogo?: { descripcion?: string | null } | null;
-				observaciones?: string | null;
-			};
-			return {
-				descripcion: String(
-					pedido.descripcion || pedido.catalogo?.descripcion || pedido.observaciones || ''
-				),
-				cantidad: Number(pedido.cantidad) || 0,
-				precio_unitario: Number(pedido.precio_unitario) || 0
-			};
-		})
+		partidas.map((p) => ({
+			descripcion: String(p.descripcion || p.catalogo?.descripcion || p.observaciones || ''),
+			cantidad: Number(p.cantidad) || 0,
+			precio_unitario: Number(p.precio_unitario) || 0
+		}))
 	);
 
-	const filasVacias = $derived(Math.max(0, MIN_FILAS_PARTIDAS - partidasNormalizadas.length));
-
-	let subtotal = $derived(
+	const subtotal = $derived(
 		partidasNormalizadas.reduce((total, p) => total + p.cantidad * p.precio_unitario, 0)
 	);
-	let iva = $derived(subtotal * IVA);
-	let total = $derived(subtotal + iva);
+	const iva = $derived(subtotal * IVA);
+	const total = $derived(subtotal + iva);
 
 	const moneda = (valor: number) =>
-		new Intl.NumberFormat('en-US', {
+		new Intl.NumberFormat('es-MX', {
 			style: 'currency',
-			currency: 'USD'
+			currency: monedaGrupo,
+			currencyDisplay: 'narrowSymbol'
 		}).format(valor);
 
 	async function descargarPDF() {
@@ -103,6 +116,7 @@
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
 					folio,
+					nombreGrupo,
 					cliente,
 					contacto,
 					direccion,
@@ -115,6 +129,7 @@
 					formaEmbarque,
 					vigencia,
 					condicionesPago,
+					moneda: monedaGrupo,
 					partidas: partidasNormalizadas,
 					subtotal,
 					iva,
@@ -126,11 +141,12 @@
 				throw new Error('No se pudo generar el PDF');
 			}
 
+			const sufijoGrupo = nombreGrupo && nombreGrupo !== 'Sin grupo' ? `-${nombreGrupo}` : '';
 			const blob = await response.blob();
 			const url = URL.createObjectURL(blob);
 			const link = document.createElement('a');
 			link.href = url;
-			link.download = `Cotizacion-${folio}.pdf`;
+			link.download = `Cotizacion-${folio}${sufijoGrupo}.pdf`;
 			link.style.display = 'none';
 			document.body.appendChild(link);
 			link.click();
@@ -144,18 +160,18 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Cotización {folio}</title>
-	<meta name="viewport" content="width=device-width, initial-scale=1" />
-</svelte:head>
-
 <div class="cotizador">
 	<div class="toolbar no-print">
 		<div>
-			<strong>Vista previa de cotización</strong>
-			<span>Formato carta · PDF</span>
+			<strong>
+				Vista previa de cotización
+				{#if nombreGrupo}
+					· {nombreGrupo}
+				{/if}
+			</strong>
+			<span>Formato carta · PDF · {monedaGrupo}</span>
 		</div>
-		<button onclick={descargarPDF} disabled={loading}>
+		<button type="button" onclick={descargarPDF} disabled={loading}>
 			<svg
 				viewBox="0 0 24 24"
 				fill="none"
@@ -261,9 +277,9 @@
 												<td class="col-cant text-center">{partida.cantidad}</td>
 												<td class="col-desc text-center">{partida.descripcion}</td>
 												<td class="col-precio text-center">{moneda(partida.precio_unitario)}</td>
-												<td class="col-total text-center"
-													>{moneda(partida.cantidad * partida.precio_unitario)}</td
-												>
+												<td class="col-total text-center">
+													{moneda(partida.cantidad * partida.precio_unitario)}
+												</td>
 											</tr>
 										{/each}
 									</tbody>
@@ -292,9 +308,9 @@
 									<tr>
 										<td class="etiqueta-cond">Tiempo de entrega:</td>
 										<td class="valor-cond"><strong>{tiempoEntrega}</strong></td>
-										<td class="extra-cond"
-											>SEMANAS DE TIEMPO DE ENTREGA A PARTIR DE LA CONFIRMACION DE PEDIDO</td
-										>
+										<td class="extra-cond">
+											SEMANAS DE TIEMPO DE ENTREGA A PARTIR DE LA CONFIRMACION DE PEDIDO
+										</td>
 									</tr>
 									<tr>
 										<td class="etiqueta-cond">Forma de embarque:</td>
@@ -374,19 +390,6 @@
 		font-size: 11px;
 	}
 
-	.marca-agua {
-		position: fixed;
-		left: 50%;
-		top: 50%;
-		transform: translate(-50%, -50%);
-		opacity: 0.1;
-		z-index: 0;
-		pointer-events: none;
-	}
-	.marca-agua img {
-		max-width: 100%;
-	}
-
 	.tabla-maestra {
 		width: 100%;
 		border-collapse: collapse;
@@ -418,14 +421,14 @@
 	.encabezado-izq {
 		display: flex;
 		align-items: baseline;
-		padding-top: 1px; /* ajuste por la imagen */
+		padding-top: 1px;
 		gap: 10px;
 	}
 	.logo img {
 		width: 80%;
 	}
 	.documento {
-        width: 100%;
+		width: 100%;
 	}
 	.documento h2 {
 		font-size: 22px;
@@ -527,14 +530,12 @@
 		width: 60%;
 	}
 
-	/* IMPRESIÓN */
 	@page {
 		size: letter portrait;
 		margin: 10mm;
 	}
 
 	@media print {
-		/* 1. Limpiamos el fondo y aseguramos que el body permita desbordamiento (páginas) */
 		:global(html),
 		:global(body) {
 			background: white !important;
@@ -545,12 +546,19 @@
 			overflow: visible !important;
 		}
 
-		/* 2. Ocultamos herramientas internas */
 		.no-print {
 			display: none !important;
 		}
 
-		/* 3. Contenedor libre para crecer */
+		.cotizador {
+			break-after: page;
+			page-break-after: always;
+		}
+		.cotizador:last-child {
+			break-after: auto;
+			page-break-after: auto;
+		}
+
 		.documento-contenedor {
 			width: 100%;
 			max-width: none;

@@ -21,7 +21,8 @@
 	import TarjetaPotencialDeVenta from '$lib/components/Vistas/Pedidos/TarjetaPotencialDeVenta.svelte';
 	import TarjetaPedidoVenta from '$lib/components/Vistas/Pedidos/TarjetaPedidoVenta.svelte';
 	import RequisitoDeGastos from '$lib/components/Formularios/RequisitoDeGastos.svelte';
-	import Cotizacion from '$lib/components/Tarjetas/Cotizacion.svelte';
+	import Cotizacion from '$lib/components/Vistas/Pedidos/Cotizacion.svelte';
+	import Cotizaciones from '$lib/components/Vistas/Pedidos/Cotizaciones.svelte';
 
 	onMount(() => StorePedidoEditar.toggleModal(false));
 
@@ -162,7 +163,7 @@
 					</div>
 
 					<div class="section-content">
-						<Cotizacion {oportunidad} />
+						<Cotizaciones {oportunidad} />
 						<!-- {#if oportunidad.pedidos.length > 0}
 							<TarjetaPedidoCotizado {oportunidad} disable />
 						{/if} -->
