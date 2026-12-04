@@ -25,10 +25,9 @@
 			'Urgencia operativa'
 		],
 		name = 'motivo',
-		placeholder="Describe el motivo",
-		defaultOption="Selecciona una opción"
-	}:
-	{
+		placeholder = 'Describe el motivo',
+		defaultOption = 'Selecciona una opción'
+	}: {
 		title?: string;
 		disableCustom?: boolean;
 		list?: string[];
@@ -62,25 +61,12 @@
 				<option value={item}>{item}</option>
 			{/each}
 		</select>
+
+		{#if selected === '__otro__'}
+			<input class="milk" type="text" bind:value={custom} {placeholder} required />
+		{/if}
 	</div>
 </section>
-
-{#if selected === '__otro__'}
-	<section>
-		<div class="section-header">
-			<h3>Especificar</h3>
-		</div>
-		<div class="section-content">
-			<input
-				class="milk"
-				type="text"
-				bind:value={custom}
-				{placeholder}
-				required
-			/>
-		</div>
-	</section>
-{/if}
 
 <!-- Valor final para el formulario -->
 <input type="hidden" {name} value={motivo} />

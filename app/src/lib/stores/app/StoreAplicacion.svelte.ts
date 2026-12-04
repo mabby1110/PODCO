@@ -8,6 +8,7 @@ export interface AppState {
 	retraer: boolean;
 	leyenda: boolean;
 	modal_nueva_actividad: boolean;
+	modal_nueva_oportunidad: boolean;
 	modal_editar_pedido: boolean;
 	modal_nuevo_cliente: boolean;
 	nuevo_cliente: boolean;
@@ -23,6 +24,7 @@ const defaultState: AppState = {
 	leyenda: false,
 	modal_editar_pedido: false,
 	modal_nueva_actividad: false,
+	modal_nueva_oportunidad: false,
 	modal_nuevo_cliente: false,
 	nuevo_cliente: false
 };

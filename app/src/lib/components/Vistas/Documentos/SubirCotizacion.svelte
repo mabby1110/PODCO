@@ -20,7 +20,7 @@
 		submitLabel = 'Guardar'
 	}: {
 		tipo: string;
-		oportunidad: { id: string; cliente: string };
+		oportunidad: any;
 		action?: string;
 		required?: boolean;
 		disabled?: boolean;
@@ -35,6 +35,17 @@
 	let pedidosACrear = $derived(
 		page.data.pedidos.filter((p) => StoreCotizado.carrito.some((item) => item.id === p.id))
 	);
+	let id = $derived(oportunidad.id);
+	let cliente = $derived(
+		oportunidad.clientes?.nombre_comercial || oportunidad.clientes?.razon_social
+	);
+	let contactos = $derived(oportunidad.clientes.contactos.map((p) => p.nombre));
+
+	console.log(
+		'subir cotizacion: ',
+		oportunidad.clientes.contactos.map((p) => p.nombre)
+	);
+
 	function handleChange(e: Event) {
 		const input = e.target as HTMLInputElement;
 
@@ -111,11 +122,24 @@
 	onsubmit={handleSubmit}
 >
 	<input type="hidden" name="tipo" value={tipo} />
-	<input type="hidden" name="id_oportunidad" value={oportunidad.id} />
+	<input type="hidden" name="id_oportunidad" value={id} />
 	<input type="hidden" name="nombre_agente" value={$profile?.nombre} />
-	<input type="hidden" name="nombre_cliente" value={oportunidad.cliente} />
+	<input type="hidden" name="nombre_cliente" value={cliente} />
+
 	<div class="upload-container">
-		<FormSelectMotivo list={['Es cliente final']} placeholder="Cliente Final"/>
+		<FormSelectMotivo
+			title="Cliente final:"
+			list={['Es cliente final']}
+			placeholder="Cliente Final"
+			name="cliente_final"
+		/>
+		<FormSelectMotivo
+			title="Atención a:"
+			list={contactos}
+			placeholder="Atención"
+			name="atencion"
+			disableCustom
+		/>
 
 		<div class="drop-zone milk" class:dragging={isDragging}>
 			<span class="drop-text">subir cotizacion</span>

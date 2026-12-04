@@ -32,7 +32,7 @@
 		<div class="modal" onclick={(e) => e.stopPropagation()} role="dialog" tabindex="-1">
 			<div class="modal-header">
 				<h2>Nueva Actividad</h2>
-				<button class="close" onclick={() => StoreAplicacion.set('modal_nueva_actividad', false)}>✕</button>
+				<button class="close" onclick={() => closeAndClear()}>✕</button>
 			</div>
 			<form
 				method="POST"

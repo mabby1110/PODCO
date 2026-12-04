@@ -1,20 +1,19 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
-	import { appState } from '$lib/stores/appState.svelte';
 	import { StoreEntradas } from '$lib/stores/StoreEntradas.svelte';
-	import { fade } from 'svelte/transition';
+	import { StoreAplicacion } from '$lib/stores/app/StoreAplicacion.svelte';
 	import FormOportunidad from './FormOportunidad.svelte';
 
 	let canSubmit = $state(false);
 
 	function closeAndClear() {
-		appState.toggleModalOp();
+		StoreAplicacion.set('modal_nueva_oportunidad', false);
 		StoreEntradas.clearStore();
 	}
 </script>
 
-{#if $appState.ModalOp}
+{#if StoreAplicacion.value.modal_nueva_oportunidad}
 	<div
 		class="overlay honey"
 		role="button"

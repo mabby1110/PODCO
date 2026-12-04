@@ -6,6 +6,7 @@
 	import CalendarioAnual from '$lib/components/Vistas/Calendario/CalendarioAnual.svelte';
 	import CalendarioMensual from '$lib/components/Vistas/Calendario/CalendarioMensual.svelte';
 	import CalendarioSemanal from '$lib/components/Vistas/Calendario/CalendarioSemanal.svelte';
+	import { StoreAplicacion } from '$lib/stores/app/StoreAplicacion.svelte';
 	import { appState } from '$lib/stores/appState.svelte';
 	import { calendarStore } from '$lib/stores/calendarStore.svelte';
 	import { formatWeekRange, getMonth, getWeekDates } from '$lib/utils/agenda';
@@ -140,8 +141,8 @@
 		{/if}
 		<Controles>
 			{#snippet header()}
-				<button onclick={() => appState.toggleModalOp()} class="jelly">+Oportunidad</button>
-				<button onclick={() => appState.toggleModalActivity()} class="jelly">+Actividad</button>
+				<button onclick={() => StoreAplicacion.set('modal_nueva_oportunidad', true)} class="jelly">+Oportunidad</button>
+				<button onclick={() => StoreAplicacion.set('modal_nueva_actividad', true)} class="jelly">+Actividad</button>
 			{/snippet}
 			{#snippet acciones()}
 				<div class="form-group">

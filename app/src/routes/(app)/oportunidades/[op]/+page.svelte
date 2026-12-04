@@ -149,7 +149,7 @@
 
 				<div class="section-content">
 					{#if potencial_venta}
-						<TarjetaPotencialDeVenta {oportunidad} {editando} />
+						<TarjetaPotencialDeVenta {oportunidad} />
 					{:else}
 						<button class="butter" onclick={relacionarPedido}>+Potencial de venta</button>
 					{/if}
@@ -180,7 +180,7 @@
 
 				<div class="section-content">
 					{#if potencial_venta}
-						<TarjetaPotencialDeVenta {oportunidad} {editando} />
+						<TarjetaPotencialDeVenta {oportunidad}/>
 					{:else}
 						<button class="butter" onclick={relacionarPedido}>+Potencial de venta</button>
 					{/if}

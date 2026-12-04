@@ -190,10 +190,7 @@
 					<SubirCotizacion
 						tipo="docs_cotizaciones"
 						action="/documentos?/subirCotizacion"
-						oportunidad={{
-							id: oportunidad.id,
-							cliente: oportunidad.clientes?.nombre_comercial || oportunidad.clientes?.razon_social
-						}}
+						{oportunidad}
 						required
 					/>
 				{/if}

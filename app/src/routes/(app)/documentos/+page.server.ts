@@ -34,6 +34,7 @@ export const actions: Actions = {
 		const formData = await request.formData();
 		const tipo = formData.get('tipo') as string;
 		const cliente_final = formData.get('cliente_final') as string;
+		const atencion = formData.get('atencion') as string;
 		const pedidosACrear = JSON.parse((formData.get('pedidosACrear') as string) || '[]');
 		console.log('Subir cotizacion: \n', formData);
 		try {
@@ -71,6 +72,7 @@ export const actions: Actions = {
 					id_agrupacion,
 					id_cotizacion: doc_cotizacion.id,
 					cliente_final: cliente_final || '',
+					atencion: cliente_final || '',
 					id_agente: user.id
 				}));
 
