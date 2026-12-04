@@ -74,8 +74,6 @@
 	.meta {
 		width: 100%;
 	}
-	.titulo {
-	}
 	.contenido {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(var(--f), 1fr));
@@ -101,7 +99,6 @@
 		grid-column: span 3;
 	}
 
-	/* 3. Último hijo: última columna de la derecha (mayor especificidad que .span-*) */
 	.contenido > :global(:last-child) {
 		grid-column: -2 / -1;
 		text-align: end;

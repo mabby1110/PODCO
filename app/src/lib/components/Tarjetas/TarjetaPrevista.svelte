@@ -32,7 +32,7 @@
 	}
 </script>
 
-<div class="contenedor">
+<div class="contenedor-prevista">
 	<div class="meta-acciones">
 		{#if metaAcciones}
 			{@render metaAcciones()}
@@ -49,39 +49,50 @@
 		{style}
 		class="butter tarjeta-prevista"
 	>
-		<div class="meta">
-			{#if meta}
+		{#if meta}
+			<div class="meta" class:show>
 				{@render meta()}
-			{/if}
-		</div>
-		<div class="titulo" class:show>
-			{#if titulo}
+			</div>
+		{/if}
+		{#if titulo}
+			<div class="titulo" class:show>
 				{@render titulo()}
-			{/if}
-		</div>
-		<div class="contenido" class:show>
-			{#if contenido}
+			</div>
+		{/if}
+		{#if contenido}
+			<div class="contenido" class:show>
 				{@render contenido()}
-			{/if}
-			{#if mas && show}
-				{@render mas()}
-			{/if}
-		</div>
+				{#if mas && show}
+					{@render mas()}
+				{/if}
+			</div>
+		{/if}
 	</div>
 </div>
 
 <style>
-	.contenedor {
+	.contenedor-prevista {
 		display: flex;
 		gap: var(--a);
+		align-items: baseline;
 	}
 	.tarjeta-prevista {
 		position: relative;
 		width: 100%;
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(var(--g), 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(var(--j), 1fr));
 		padding: var(--a);
 		gap: 0 var(--a);
+	}
+	.meta {
+		grid-column: span 2;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--y);
+		height: fit-content;
+	}
+	.titulo {
+		grid-column: span 2;
 	}
 	.contenido {
 		grid-column: span 2;
@@ -92,22 +103,21 @@
 		max-height: var(--f);
 		overflow: hidden;
 	}
-	.meta-acciones {
-		grid-column: -1 / -2;
-		display: flex;
-		flex-direction: column;
-		gap: var(--a);
-	}
 	.show {
 		padding: var(--a);
 		grid-column: 1 / -1;
 		max-height: 70vh;
 	}
-	.meta {
-		grid-column: span 2;
-		font-size: var(--b);
+	.meta-acciones {
 		display: flex;
-		gap: var(--a);
-		align-items: center;
+		flex-direction: column;
+		justify-content: baseline;
+		gap: var(--y);
+	}
+	.tarjeta-prevista {
+		flex-grow: 1;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(var(--h), 1fr));
+		gap: var(--y);
 	}
 </style>

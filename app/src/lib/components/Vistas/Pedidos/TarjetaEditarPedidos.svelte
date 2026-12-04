@@ -395,19 +395,17 @@
 		{#each productos as producto}
 			<ItemLista>
 				{#snippet titulo()}
-					<span class="codigo">{producto.producto.codigo}</span>
+					<span>{producto.producto.codigo}</span>
 				{/snippet}
 
 				{#snippet contenido()}
-					<span class="codigo">{producto.producto.descripcion}</span>
-					<div class="contador">
-						<input
-							type="number"
-							class="cantidad"
-							value={producto.cantidad}
-							onchange={(e) => StorePedidoNuevo.pop(producto.id, Number(e.target.value))}
-						/>
-					</div>
+					<span>{producto.producto.descripcion}</span>
+					<input
+						type="number"
+						class="cantidad"
+						value={producto.cantidad}
+						onchange={(e) => StorePedidoNuevo.pop(producto.id, Number(e.target.value))}
+					/>
 				{/snippet}
 			</ItemLista>
 		{/each}

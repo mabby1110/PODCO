@@ -89,7 +89,7 @@
 				</div>
 			{/each}
 		{:else}
-			<Lista items={lista_ordenada}>
+			<Lista items={lista_filtrada}>
 				{#snippet children(elemento)}
 					<TarjetaListaOportunidades oportunidad={elemento} />
 				{/snippet}
