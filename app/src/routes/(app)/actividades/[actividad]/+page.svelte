@@ -5,11 +5,9 @@
 	import CustomInput from '$lib/components/Formularios/CustomInput.svelte';
 	import DatePicker from '$lib/components/Formularios/DatePicker.svelte';
 	import EditableInput from '$lib/components/Formularios/EditableInput.svelte';
-	import FormOptionalInput from '$lib/components/Formularios/FormOptionalInput.svelte';
 	import RequisitoDeGastos from '$lib/components/Formularios/RequisitoDeGastos.svelte';
 	import Card from '$lib/components/Tarjetas/Card.svelte';
 	import ActivityActions from '$lib/components/Vistas/Actividad/ActivityActions.svelte';
-	import SubirAdjunto from '$lib/components/Vistas/Documentos/SubirAdjunto.svelte';
 	import { formatDateToReadable } from '$lib/utils/util';
 
 	const actividad = $derived(page.data.actividad);

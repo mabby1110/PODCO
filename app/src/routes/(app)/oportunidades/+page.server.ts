@@ -32,17 +32,17 @@ export const actions: Actions = {
 			delete data['razon_social'];
 		}
 
-		// // Crear la oportunidad
-		// const oportunidad = construirDatosOportunidad(data);
-		// const { data: result, error } = await supabase
-		// 	.from('oportunidades')
-		// 	.insert([oportunidad])
-		// 	.select('id')
-		// 	.single();
-		// if (error) {
-		// 	return fail(500, { error: error.message });
-		// }
-		// console.log('result', result);
+		// Crear la oportunidad
+		const oportunidad = construirDatosOportunidad(data);
+		const { data: result, error } = await supabase
+			.from('oportunidades')
+			.insert([oportunidad])
+			.select('id')
+			.single();
+		if (error) {
+			return fail(500, { error: error.message });
+		}
+		console.log('result', result);
 
 		// // Insertamos en el Historial
 		// const { data: historial, error: errorHistorial } = await supabase
