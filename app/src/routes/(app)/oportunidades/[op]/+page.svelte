@@ -64,7 +64,7 @@
 				>
 			</div>
 			<div class="card-meta">
-				<p class="date">{formatDateToReadable(oportunidad?.fecha_creacion)}</p>
+				<p class="date">{formatDateToReadable(oportunidad?.inicio)}</p>
 				<p class="date">|</p>
 				<p>{oportunidad?.agentes?.nombre}</p>
 				<p class="date">|</p>
