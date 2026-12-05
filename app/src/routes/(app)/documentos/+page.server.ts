@@ -75,33 +75,13 @@ export const actions: Actions = {
 			return fail(500, { error: 'Fallo al procesar la subida de documentos' });
 		}
 	},
-	subirCotizacion: async ({ request, locals: { supabase, user } }) => {
+	crearCotizacion: async ({ request, locals: { supabase, user } }) => {
 		const formData = await request.formData();
-		const tipo = formData.get('tipo') as string;
 		const cliente_final = formData.get('cliente_final') as string;
 		const atencion = formData.get('atencion') as string;
 		const pedidosACrear = JSON.parse((formData.get('pedidosACrear') as string) || '[]');
 		console.log('Subir cotizacion: \n', formData);
 		try {
-			const documentos = await procesarDocumentos(formData);
-
-			if (!documentos || documentos.length === 0 || pedidosACrear.length === 0) {
-				return { success: true, message: 'Sin documentos procesados' };
-			}
-
-			const { data: doc_cotizacion, error } = await supabase
-				.from(tipo)
-				.insert(documentos)
-				.select()
-				.single();
-
-			if (error) {
-				return fail(500, { error: error.message });
-			}
-			console.log('resultado: ', doc_cotizacion, error);
-
-			let resultActualizacion: any[] = [];
-
 			// PEDIDOS A CREAR
 			if (pedidosACrear.length > 0) {
 				console.log('pedidos a crear: ', pedidosACrear);
@@ -115,7 +95,6 @@ export const actions: Actions = {
 					id_oportunidad: pedido.id_oportunidad,
 					fase: 3,
 					id_agrupacion,
-					id_cotizacion: doc_cotizacion.id,
 					cliente_final: cliente_final || '',
 					atencion: atencion || '',
 					id_agente: user.id

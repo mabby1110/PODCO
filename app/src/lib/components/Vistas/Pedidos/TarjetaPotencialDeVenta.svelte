@@ -2,7 +2,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { StoreCotizado } from '$lib/stores/pedidos/StorePedidoOportunidad.svelte';
-	import SubirCotizacion from '../Documentos/SubirCotizacion.svelte';
+	import CrearCotizacion from '../Documentos/CrearCotizacion.svelte';
 	import { fasesPedido } from '$lib';
 	import { StorePedidoEditar } from '$lib/stores/pedidos/StorePedidoEditar.svelte';
 	import { StorePedidoNuevo } from '$lib/stores/pedidos/StorePedidoNuevo.svelte';
@@ -192,7 +192,7 @@
 						<u>Uno o más pedidos seleccionados necesitan más información. Presiona para editar.</u>
 					</button>
 				{:else}
-					<SubirCotizacion
+					<CrearCotizacion
 						tipo="docs_cotizaciones"
 						action="/documentos?/subirCotizacion"
 						{oportunidad}
