@@ -1,5 +1,4 @@
 // page.server.ts
-import { generateId } from '$lib/server/google/sheets';
 import { construirDatosCliente, construirDatosOportunidad } from '$lib/server/supabase/util';
 import { fail, type Actions } from '@sveltejs/kit';
 

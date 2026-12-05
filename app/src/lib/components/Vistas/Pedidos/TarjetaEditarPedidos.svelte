@@ -38,7 +38,6 @@
 	// recuento agrupaciones
 	let recuentoAgrupaciones = $derived(obtenerUnicos(pedidos, 'id_agrupacion'));
 	let recuentoOportunidades = $derived(obtenerUnicos(pedidos, 'id_oportunidad'));
-	console.log('pedidos, recuentos:\n', recuentoAgrupaciones, recuentoOportunidades);
 	// no se combina tipo de moneda
 	let invalidoPorMoneda = $derived(
 		pedidos.some((p) => p.moneda == 'USD') && pedidos.some((p) => p.moneda == 'MXN')
@@ -56,7 +55,9 @@
 	async function actualizarPedido() {
 		if (!puedeEditar) return;
 		actualizando = true;
+
 		if (StorePedidoEditar.carrito.length == 0) {
+			// solo hay productos seleccionados para crear borrador
 			try {
 				const formData = new FormData();
 
@@ -94,6 +95,7 @@
 				await goto(`/pedidos`);
 			}
 		} else {
+			// hay pedidos seleccionados para actualizar
 			try {
 				const tieneOportunidadRelacionada = pedidos.some(
 					(pedido) =>
@@ -112,21 +114,30 @@
 				}
 
 				const formData = new FormData();
-				formData.append('pedidosAActualizar', JSON.stringify(pedidos));
-
+				let accion = '';
+				// es borrador, se puede editar pero si hay una oportunidad a relacionar entonces crea potencial
+				const esBorrador = pedidos.some(
+					(p) => p.fase == 1 && p.id_oportunidad !== StoreContextoRelacion.id_oportunidad
+				);
+				if (esBorrador && StoreContextoRelacion.id_oportunidad) {
+					accion = '/documentos?/crearPotencial';
+					formData.append('idOportunidad', StoreContextoRelacion.id_oportunidad);
+					formData.append('pedidosACrear', JSON.stringify(pedidos));
+				} else {
+					formData.append('pedidosAActualizar', JSON.stringify(pedidos));
+					accion = '/pedidos?/actualizarPedido';
+				}
 				if (recuentoAgrupaciones.length == 1) {
 					formData.append('pedidosACrear', JSON.stringify(productos));
 				}
-
 				if (StoreContextoRelacion.id_oportunidad) {
 					formData.append('idOportunidad', StoreContextoRelacion.id_oportunidad);
 				}
-
 				if (!invalidoPorMoneda) {
 					formData.append('moneda', moneda);
 				}
 
-				const response = await fetch('/pedidos?/actualizarPedido', {
+				const response = await fetch(accion, {
 					method: 'POST',
 					body: formData
 				});

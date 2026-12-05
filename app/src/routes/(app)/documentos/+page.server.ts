@@ -30,6 +30,51 @@ export const actions: Actions = {
 			return fail(500, { error: 'Fallo al procesar la subida de documentos' });
 		}
 	},
+	crearPotencial: async ({ request, locals: { supabase, user } }) => {
+		const formData = await request.formData();
+		const cliente_final = formData.get('cliente_final') as string;
+		const atencion = formData.get('atencion') as string;
+		const pedidosACrear = JSON.parse((formData.get('pedidosACrear') as string) || '[]');
+		const idOportunidad = formData.get('idOportunidad') as string;
+		console.log('Crear Potencial: \n', formData);
+		try {
+			let resultActualizacion: any[] = [];
+
+			// PEDIDOS A CREAR
+			if (pedidosACrear.length > 0) {
+				console.log('pedidos a crear: ', pedidosACrear);
+				const id_agrupacion = generateId('BMS-P');
+
+				const pedidosParaCrear = pedidosACrear.map((pedido: any) => ({
+					id_producto: pedido.id_producto,
+					cantidad: pedido.cantidad,
+					moneda: pedido.moneda ?? 'USD',
+					precio_unitario: pedido.precio_unitario ?? 0,
+					id_oportunidad: idOportunidad,
+					fase: 2,
+					id_agrupacion,
+					cliente_final: cliente_final || '',
+					atencion: atencion || '',
+					id_agente: user.id
+				}));
+
+				const { data: resultCreacion, error: errorCreacion } = await supabase
+					.from('pedidos')
+					.insert(pedidosParaCrear)
+					.select();
+
+				if (errorCreacion) {
+					console.log(errorCreacion);
+					return fail(500, { error: errorCreacion.message });
+				}
+			}
+
+			return { success: true };
+		} catch (error) {
+			console.error('Error en acción subirAdjunto:', error);
+			return fail(500, { error: 'Fallo al procesar la subida de documentos' });
+		}
+	},
 	subirCotizacion: async ({ request, locals: { supabase, user } }) => {
 		const formData = await request.formData();
 		const tipo = formData.get('tipo') as string;

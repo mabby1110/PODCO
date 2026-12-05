@@ -122,7 +122,9 @@
 	{@const sinRef = seleccionadosGrupo.some((p) => !p.ref)}
 	{@const sinMoneda = seleccionadosGrupo.some((p) => !p.moneda)}
 	{@const totalGrupo = agrupacion.grupo.reduce((acc, p) => acc + (subtotal(p) ?? 0), 0)}
-	{@const otroGrupoSeleccionado = algunSeleccionado ? gruposConSeleccion > 1 : gruposConSeleccion > 0}
+	{@const otroGrupoSeleccionado = algunSeleccionado
+		? gruposConSeleccion > 1
+		: gruposConSeleccion > 0}
 
 	<div class="pan honey pedido">
 		<button
@@ -140,7 +142,7 @@
 			<ItemLista onclick={() => seleccionarPedido(pedido.id)}>
 				{#snippet acciones()}
 					<input
-						class="milk"
+						class="checkbox"
 						type="checkbox"
 						checked={seleccionado}
 						aria-label="Seleccionar {pedido.catalogo?.codigo || 'pedido'}"
@@ -158,8 +160,10 @@
 						{pedido.ref}
 					</span>
 					<span class="precio" class:text-danger={pedido.precio_unitario == null}>
-						{pedido.cantidad} x {formatMoneda(pedido.precio_unitario, pedido.moneda)}
+						{pedido.cantidad}
 					</span>
+					<span>x</span>
+					<span>{formatMoneda(pedido.precio_unitario, pedido.moneda)}</span>
 					<b class="subtotal">
 						{formatMoneda(subtotal(pedido), pedido.moneda)}
 					</b>
@@ -172,7 +176,8 @@
 		{:else}
 			<h1 class="total">
 				<button class="link" type="button" onclick={() => seleccionarGrupo(agrupacion.grupo)}>
-					{formatMoneda(totalGrupo, monedaGrupo)} {monedaGrupo}
+					{formatMoneda(totalGrupo, monedaGrupo)}
+					{monedaGrupo}
 				</button>
 			</h1>
 		{/if}
@@ -204,5 +209,8 @@
 <style>
 	.total {
 		text-align: end;
+	}
+	.checkbox {
+		height: fit-content;
 	}
 </style>

@@ -23,6 +23,7 @@
 	import RequisitoDeGastos from '$lib/components/Formularios/RequisitoDeGastos.svelte';
 	import Cotizacion from '$lib/components/Vistas/Pedidos/Cotizacion.svelte';
 	import Cotizaciones from '$lib/components/Vistas/Pedidos/Cotizaciones.svelte';
+	import TarjetaListaDocumentos from '$lib/components/Vistas/Documentos/TarjetaListaDocumentos.svelte';
 
 	onMount(() => StorePedidoEditar.toggleModal(false));
 

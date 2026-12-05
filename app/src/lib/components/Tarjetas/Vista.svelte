@@ -123,6 +123,16 @@
 		justify-content: flex-end;
 		align-items: flex-end;
 	}
+	.contenido {
+		width: 100%;
+		height: fit-content;
+		max-width: max(60vw, var(--i));
+		display: flex;
+		flex-direction: column;
+		gap: var(--a);
+		padding: var(--a);
+		padding-bottom: var(--f);
+	}
 	.vista.fullscreen > :global(*) {
 		max-width: 100%;
 		height: 100%;
@@ -133,14 +143,5 @@
 	}
 	.vista.autolayout > :global(*) {
 		max-width: 100%;
-	}
-	.contenido {
-		width: 100%;
-		height: fit-content;
-		max-width: max(60vw, var(--i));
-		display: flex;
-		flex-direction: column;
-		gap: var(--a);
-		padding: var(--a);
 	}
 </style>
