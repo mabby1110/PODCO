@@ -1,4 +1,5 @@
 import { generateId } from '$lib/server/google/sheets';
+import { registrarEventoSAM } from '$lib/server/sam';
 import { fail, type Actions } from '@sveltejs/kit';
 export const actions: Actions = {
 	add: async ({ request, locals: { supabase, user } }) => {
@@ -71,8 +72,26 @@ export const actions: Actions = {
 
 		console.log('\nActualizar actividad:\n');
 		const formData = await request.formData();
-		const data = Object.fromEntries(formData.entries());
+
+		// 1. Extraer destinatarios (soporta múltiples inputs o un JSON string)
+		let destinatarios: string[] = [];
+		const rawDestinatarios = formData.getAll('destinatarios').map(String).filter(Boolean);
+
+		if (rawDestinatarios.length === 1 && rawDestinatarios[0].startsWith('[')) {
+			try {
+				destinatarios = JSON.parse(rawDestinatarios[0]);
+			} catch (e) {
+				console.error('Error al parsear destinatarios', e);
+			}
+		} else {
+			destinatarios = rawDestinatarios;
+		}
+
+		// 2. Construir data sin 'destinatarios' para no romper el update en Supabase
+		const data: Record<string, any> = Object.fromEntries(formData.entries());
+		delete data.destinatarios;
 		console.log(data);
+
 		if (typeof data.requisito_gasto === 'string') {
 			try {
 				data.requisito_gasto = JSON.parse(data.requisito_gasto);
@@ -104,38 +123,21 @@ export const actions: Actions = {
 		}
 		console.log('result', result, 'error', err);
 
-		// Insertamos en el Historial
-		// const { data: historial, error: errorHistorial } = await supabase
-		// 	.from('historial')
-		// 	.insert([
-		// 		{
-		// 			id: generateId('BMS-H'),
-		// 			id_agente: user?.id,
-		// 			tipo_objeto: 'actividades',
-		// 			id_objeto: result.id,
-		// 			accion: 'update',
-		// 			cambios: data
-		// 		}
-		// 	])
-		// 	.select()
-		// 	.single();
-		// if (errorHistorial) console.error('Fallo al registrar historial:', errorHistorial);
-		// console.log('\nhistorial creado:\n', historial);
+		// 3. Unificar y eliminar duplicados (incluyendo al autor y al agente asignado si existe)
+		const destinatariosFinales = [
+			...new Set([user.id, result.id_agente, ...destinatarios].filter(Boolean))
+		];
 
-		// Filtro e Insert en Notificaciones
-		// const { data: notificacion, error: errorNotif } = await supabase
-		// 	.from('notificaciones')
-		// 	.insert([
-		// 		{
-		// 			id: generateId('BMS-N'),
-		// 			id_agente: user?.id,
-		// 			id_historial: historial.id
-		// 		}
-		// 	])
-		// 	.select()
-		// 	.single();
-		// if (errorNotif) console.error('Fallo al registrar notificación:', errorNotif);
-		// console.log('\nNotificación creada:\n', notificacion);
+		// Registro centralizado en SAM
+		await registrarEventoSAM(supabase, {
+			idAgente: user.id,
+			tipoObjeto: 'actividades',
+			idObjeto: result.id,
+			accion: 'update',
+			cambios: data,
+			destinatarios: destinatariosFinales,
+			notificarAlAutor: true
+		});
 
 		return { success: true };
 	},

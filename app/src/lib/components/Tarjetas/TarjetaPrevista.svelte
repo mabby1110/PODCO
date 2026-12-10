@@ -85,7 +85,6 @@
 		gap: 0 var(--a);
 	}
 	.meta {
-		grid-column: span 2;
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0 var(--y);

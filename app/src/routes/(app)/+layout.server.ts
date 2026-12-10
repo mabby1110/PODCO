@@ -1,4 +1,3 @@
-
 import { redirect } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
 import { supabaseAdmin } from '$lib/server/supabase/supabaseAdmin';
@@ -10,24 +9,20 @@ export const load: LayoutServerLoad = async ({ depends, locals: { supabase, sess
 		throw redirect(303, '/auth');
 	}
 
-	const { data: profile } = await supabase
-		.from('agentes')
-		.select('*')
-		.eq('id', user.id)
-		.single();
-
-	console.log('perfil:');
-	console.log('\nadmin: ', profile?.isAdmin);
-	console.log('oper: ', profile?.isOper);
+	const { data: profile } = await supabase.from('agentes').select('*').eq('id', user.id).single();
 
 	const { data, error } = await supabase.from('serializados').select('*');
 	console.log(data?.length, error);
+	console.log('perfil:');
+	console.log('\nadmin: ', profile?.isAdmin);
+	console.log('oper: ', profile?.isOper);
 
 	let agentes: any[] = [];
 
 	let queryOportunidades = supabase
 		.from('oportunidades')
-		.select(`
+		.select(
+			`
 			*,
 			agentes(*),
 			clientes(*),
@@ -36,7 +31,8 @@ export const load: LayoutServerLoad = async ({ depends, locals: { supabase, sess
 			docs_occ(*, pedidos(*)),
 			docs_ocp(*),
 			pedidos(*, catalogo(*, tipo_producto(*)), docs_cotizaciones(*))
-		`)
+		`
+		)
 		.order('inicio', { ascending: false });
 
 	let queryActividades = supabase
@@ -59,7 +55,9 @@ export const load: LayoutServerLoad = async ({ depends, locals: { supabase, sess
 
 	let queryPedidos = supabase
 		.from('pedidos')
-		.select('*, catalogo(*), agentes(*), oportunidades(*, clientes(nombre_comercial, razon_social))');
+		.select(
+			'*, catalogo(*), agentes(*), oportunidades(*, clientes(nombre_comercial, razon_social))'
+		);
 
 	let queryCotizaciones = supabase
 		.from('docs_cotizaciones')
@@ -67,21 +65,14 @@ export const load: LayoutServerLoad = async ({ depends, locals: { supabase, sess
 
 	let queryNotificaciones = supabase
 		.from('notificaciones')
-		.select('*, agentes(nombre), historial(*)');
+		.select('*, agentes(nombre), historial_acciones(*)');
 
 	if (profile?.isAdmin) {
-		const { data: perfiles } = await supabaseAdmin
-			.from('agentes')
-			.select('*')
-			.is('isOper', false);
-
+		const { data: perfiles } = await supabaseAdmin.from('agentes').select('*').is('isOper', false);
+		queryNotificaciones = queryNotificaciones.eq('id_agente', profile.id);
 		agentes = perfiles || [];
 	} else if (profile?.isOper) {
-		const { data: perfiles } = await supabaseAdmin
-			.from('agentes')
-			.select('*')
-			.is('isOper', false);
-
+		const { data: perfiles } = await supabaseAdmin.from('agentes').select('*').is('isOper', false);
 		agentes = perfiles || [];
 		queryOportunidades = queryOportunidades.gte('fase', 3);
 		queryActividades = queryActividades.eq('id_agente', profile.id);

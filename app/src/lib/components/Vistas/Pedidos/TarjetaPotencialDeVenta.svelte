@@ -21,12 +21,10 @@
 		ref?: string | null;
 		catalogo?: { codigo?: string | null } | null;
 	}
-
 	interface Grupo {
 		nombre_grupo: string;
 		grupo: Pedido[];
 	}
-
 	interface Oportunidad {
 		id: string;
 		pedidos: Pedido[];
@@ -37,9 +35,7 @@
 	}
 
 	let { oportunidad }: { oportunidad: Oportunidad } = $props();
-
 	const potencialVenta = $derived(oportunidad.pedidos.filter((p) => p.id_cotizacion == null));
-
 	const grupos = $derived.by<Grupo[]>(() => {
 		const mapa = new Map<string, Grupo>();
 		for (const pedido of potencialVenta) {
@@ -52,7 +48,6 @@
 	});
 
 	const idsSeleccionados = $derived(new Set(StoreCotizado.carrito.map((item) => item.id)));
-
 	const gruposConSeleccion = $derived(
 		grupos.filter((g) => g.grupo.some((p) => idsSeleccionados.has(p.id))).length
 	);
@@ -75,24 +70,20 @@
 		if (idsSeleccionados.has(id)) StoreCotizado.pop(id);
 		else StoreCotizado.push(id);
 	}
-
 	function seleccionarGrupo(grupo: Pedido[]) {
 		const pendientes = grupo.filter((p) => !idsSeleccionados.has(p.id));
 		if (pendientes.length === 0) grupo.forEach((p) => StoreCotizado.pop(p.id));
 		else StoreCotizado.pushLista(pendientes);
 	}
-
 	function normalizarMoneda(moneda: string | null | undefined): string {
 		if (!moneda) return 'USD';
 		const m = moneda.toUpperCase();
 		return m === 'MX' ? 'MXN' : m;
 	}
-
 	function subtotal(pedido: Pedido): number | null {
 		if (pedido.precio_unitario == null) return null;
 		return pedido.precio_unitario * pedido.cantidad;
 	}
-
 	function formatMoneda(val: number | null | undefined, moneda: string | null = 'USD') {
 		if (val == null) return 'Sin precio';
 		return new Intl.NumberFormat('es-MX', {
@@ -101,7 +92,6 @@
 			currencyDisplay: 'narrowSymbol'
 		}).format(val);
 	}
-
 	async function editarPedido(grupo: Pedido[]) {
 		StorePedidoEditar.limpiar();
 		StorePedidoNuevo.limpiar();
@@ -194,7 +184,6 @@
 				{:else}
 					<CrearCotizacion
 						tipo="docs_cotizaciones"
-						action="/documentos?/subirCotizacion"
 						{oportunidad}
 						required
 					/>

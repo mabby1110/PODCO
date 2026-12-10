@@ -1,4 +1,5 @@
 // page.server.ts
+import { registrarEventoSAM } from '$lib/server/sam';
 import { construirDatosCliente, construirDatosOportunidad } from '$lib/server/supabase/util';
 import { fail, type Actions } from '@sveltejs/kit';
 
