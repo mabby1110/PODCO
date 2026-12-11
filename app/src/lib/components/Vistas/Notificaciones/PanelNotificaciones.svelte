@@ -17,6 +17,7 @@
 	} = $props();
 
 	let notificaciones = $derived(page.data?.notificaciones ?? []);
+	let noVistas = $derived(notificaciones.filter((n: any) => !n.visto).length);
 
 	const actionMap: Record<string, string> = {
 		add: 'creó',
@@ -113,14 +114,6 @@
 
 <svelte:window onkeydown={handleKeyDown} onmousemove={onMouseMove} onmouseup={onMouseUp} />
 
-<button
-	type="button"
-	class="butter notif-toggle-btn {show ? 'active' : ''}"
-	onclick={() => (show = !show)}
->
-	{tituloBoton}
-</button>
-
 {#if show}
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
@@ -136,7 +129,7 @@
 			{/if}
 			<p class="panel-title">{tituloBoton}</p>
 			<button
-				class="butter milk max-window"
+				class="jelly accion"
 				type="button"
 				onclick={(e) => {
 					e.stopPropagation();
@@ -145,8 +138,8 @@
 			>
 				<img src="/max-win.svg" alt="max-win" />
 			</button>
-			<button class="butter milk" type="button" onclick={resetPosition}>◥</button>
-			<button class="butter chile" type="button" onclick={() => (show = false)}>✕</button>
+			<button class="jelly" type="button" onclick={resetPosition}>◥</button>
+			<button class="jelly rojo" type="button" onclick={() => (show = false)}>✕</button>
 		</div>
 
 		<div class="contenido">
@@ -188,6 +181,17 @@
 			{/each}
 		</div>
 	</div>
+{:else}
+	<button
+		type="button"
+		class="honey accion notif-toggle-btn {show ? 'active' : ''}"
+		onclick={() => (show = !show)}
+	>
+		<img src="/notificacion.svg" alt="options" />
+		{#if noVistas > 0}
+			<span class="notif-count">{noVistas > 99 ? '99+' : noVistas}</span>
+		{/if}
+	</button>
 {/if}
 
 <style>
@@ -305,12 +309,6 @@
 		letter-spacing: 0.5px;
 	}
 
-	.notif-details {
-		margin-top: 0.5rem;
-		border-top: 1px dashed;
-		padding-top: 0.5rem;
-	}
-
 	.notif-details summary {
 		cursor: pointer;
 		font-size: 0.85em;
@@ -330,5 +328,24 @@
 		padding: 1rem;
 		text-align: center;
 		opacity: 0.5;
+	}
+
+	.notif-count {
+		position: absolute;
+		top: -6px;
+		right: -6px;
+		min-width: 18px;
+		height: 18px;
+		padding: 0 4px;
+		border-radius: 999px;
+		background-color: #ef4444;
+		color: #fff;
+		font-size: 0.7rem;
+		font-weight: 700;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		line-height: 1;
+		pointer-events: none;
 	}
 </style>

@@ -33,7 +33,7 @@
 </script>
 
 <div class="portada">
-	<h1>{page.url.pathname.toLocaleUpperCase()}</h1>
+	<h2>{page.url.pathname.toLocaleUpperCase()}</h2>
 	{#if portada}
 		{@render portada()}
 	{/if}
