@@ -128,6 +128,7 @@
 		</div>
 	</div>
 {/if}
+
 <button class="butter {show ? 'active' : ''}" onclick={() => (show = !show)}>
 	{tituloBoton}
 </button>

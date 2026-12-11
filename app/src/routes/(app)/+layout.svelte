@@ -10,6 +10,7 @@
 	import Hotkeys from '$lib/components/Acciones/Hotkeys.svelte';
 	import Logout from '$lib/components/Acciones/Logout.svelte';
 	import ModalTipoProductoNuevo from '$lib/components/Vistas/Catalogo/ModalTipoProductoNuevo.svelte';
+	import PanelNotificaciones from '$lib/components/Vistas/Notificaciones/PanelNotificaciones.svelte';
 
 	let { children, data } = $props();
 
@@ -30,6 +31,7 @@
 </script>
 
 <Hotkeys />
+<PanelNotificaciones />
 
 <div class="layout">
 	<Logout />

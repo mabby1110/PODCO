@@ -1,10 +1,16 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import { enhance } from '$app/forms';
+	import type { SubmitFunction } from '@sveltejs/kit';
 	import TarjetaPrevista from '$lib/components/Tarjetas/TarjetaPrevista.svelte';
 	import { formatDateToReadable } from '$lib/utils/util';
 
 	let { notificacion }: { notificacion: any } = $props();
+	console.log(notificacion);
+	let visto = $state(Boolean(notificacion?.visto));
+
+	$effect(() => {
+		visto = Boolean(notificacion?.visto);
+	});
 
 	const accionesTexto: Record<string, string> = {
 		add: 'Agregó en',
@@ -21,15 +27,30 @@
 			: []
 	);
 
-	let estiloTarjeta = $derived(
-		notificacion?.visto ? '' : 'border-left: 4px solid var(--accent, #3b82f6);'
-	);
+	let estiloTarjeta = $derived(visto ? '' : 'border-left: 4px solid var(--accent, #3b82f6);');
+
+	const handleMarcarVisto: SubmitFunction = () => {
+		const estadoAnterior = visto;
+		visto = !visto;
+
+		return async ({ result, update }) => {
+			if (result.type === 'failure' || result.type === 'error') {
+				visto = estadoAnterior;
+				const mensaje =
+					result.type === 'failure' && result.data?.error
+						? String(result.data.error)
+						: 'No se pudo actualizar el estado de la notificación.';
+				alert(mensaje);
+				return;
+			}
+		};
+	};
 </script>
 
 <TarjetaPrevista style={estiloTarjeta}>
 	{#snippet titulo()}
 		<h3>{accionLabel} {historial?.tipo_objeto}</h3>
-		<p>{historial?.id_objeto} {!notificacion?.visto ? '• Nuevo' : ''}</p>
+		<p>{historial?.id_objeto} {!visto ? '• Nuevo' : ''}</p>
 	{/snippet}
 
 	{#snippet contenido()}
@@ -49,10 +70,10 @@
 	{/snippet}
 
 	{#snippet metaAcciones()}
-		<form method="POST" action="?/marcarVisto" use:enhance>
+		<form method="POST" action="?/marcarVisto" use:enhance={handleMarcarVisto}>
 			<input type="hidden" name="id" value={notificacion.id} />
-			<input type="hidden" name="visto" value={!notificacion.visto} />
-			<button type="submit" class="butter accion">{notificacion?.visto?"no visto":"visto"}</button>
+			<input type="hidden" name="visto" value={String(!visto)} />
+			<button type="submit" class="butter accion">{visto ? 'no visto' : 'visto'}</button>
 		</form>
 	{/snippet}
 

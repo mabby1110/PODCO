@@ -65,7 +65,9 @@ export const load: LayoutServerLoad = async ({ depends, locals: { supabase, sess
 
 	let queryNotificaciones = supabase
 		.from('notificaciones')
-		.select('*, agentes(nombre), historial_acciones(*)');
+		.select('*, agentes(nombre), historial_acciones(*)')
+		.order('fecha_creacion', { ascending: false })
+		.limit(20); // ajusta la cantidad de registros que necesitas
 
 	if (profile?.isAdmin) {
 		const { data: perfiles } = await supabaseAdmin.from('agentes').select('*').is('isOper', false);
