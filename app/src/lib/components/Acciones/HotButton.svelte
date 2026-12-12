@@ -51,7 +51,7 @@
 
 <button
     class:activo={StoreAplicacion.value[id_store]}
-    class="honey accion"
+    class="honey accion no-hints"
     onclick={handleClick}
 >
     {#if StoreHotkeys.active && StoreHotkeys.get(key)}

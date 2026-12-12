@@ -38,7 +38,11 @@
 				action: () => navigate(route.path)
 			})
 		);
-		const onMouseClick = () => StoreAplicacion.set('nav', false);
+		const onMouseClick = () => {
+			if (!StoreHotkeys.active) {
+				StoreAplicacion.set('nav', false);
+			}
+		};
 		window.addEventListener('click', onMouseClick);
 		return () => {
 			unregister.forEach((dispose) => dispose());
@@ -48,7 +52,7 @@
 </script>
 
 <div class="nav-container">
-	{#if StoreHotkeys.active || StoreAplicacion.value.nav}
+	{#if StoreAplicacion.value.nav}
 		<div class="nav-links honey">
 			{#each routes as route (route.key)}
 				<button
@@ -86,13 +90,18 @@
 		max-width: 100vw;
 		align-items: flex-end;
 	}
-
 	.nav-links {
+		position: absolute;
+		position: fixed;
+		bottom: var(--e);
+		right: var(--a);
+		z-index: 1000;
+		height: fit-content;
+		max-height: 80%;
+		overflow: auto;
+
 		display: flex;
 		flex-direction: column;
-		position: absolute;
-		bottom: var(--e);
-		right: 0;
 		padding: var(--b);
 		gap: var(--a);
 	}

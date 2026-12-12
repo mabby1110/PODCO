@@ -48,6 +48,7 @@ export async function registrarEventoSAM(
 		notificarAlAutor = false
 	}: RegistroSAMParams
 ) {
+	console.log(idAgente, tipoObjeto, idObjeto, accion, cambios, destinatarios, notificarAlAutor);
 	try {
 		// Si es un update sin cambios reales, evitamos ensuciar la BD
 		if (accion === 'update' && Object.keys(cambios).length === 0) {
@@ -86,9 +87,7 @@ export async function registrarEventoSAM(
 			id_historial: idHistorial
 		}));
 
-		const { error: errorNotif } = await supabase
-			.from('notificaciones')
-			.insert(filasNotificaciones);
+		const { error: errorNotif } = await supabase.from('notificaciones').insert(filasNotificaciones);
 
 		if (errorNotif) {
 			console.error('[SAM] Error al registrar notificaciones:', errorNotif);

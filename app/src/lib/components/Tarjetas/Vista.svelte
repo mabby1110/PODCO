@@ -114,8 +114,8 @@
 	}
 	.controles {
 		position: fixed;
-		bottom: var(--c);
-		right: var(--c);
+		bottom: var(--a);
+		right: var(--a);
 		z-index: 88;
 
 		display: flex;

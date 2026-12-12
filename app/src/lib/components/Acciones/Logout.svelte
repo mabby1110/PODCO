@@ -5,7 +5,7 @@
 </script>
 
 <form
-	class="logout"
+	class="logout no-hints"
 	class:visible={StoreAplicacion.value.nav}
 	method="POST"
 	action="/auth/logout"
@@ -28,7 +28,7 @@
 	.logout-button {
 		position: fixed;
 		top: var(--a);
-		right: var(--a);
+		left: var(--a);
 		z-index: 9999;
 		background-color: var(--color-error);
 		color: white;

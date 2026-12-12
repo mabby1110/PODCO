@@ -30,21 +30,21 @@
 	});
 </script>
 
-<Hotkeys />
-<PanelNotificaciones />
-
 <div class="layout">
+	<Hotkeys />
+	<PanelNotificaciones />
+
 	<Logout />
 	{@render children()}
-</div>
 
-<ModalOportunidad />
-<ModalEditarPedido />
-<ModalActividad />
-<ModalNuevoCliente />
-<ModalInventario />
-<ModalProducto />
-<ModalTipoProductoNuevo />
+	<ModalOportunidad />
+	<ModalEditarPedido />
+	<ModalActividad />
+	<ModalNuevoCliente />
+	<ModalInventario />
+	<ModalProducto />
+	<ModalTipoProductoNuevo />
+</div>
 
 <style>
 	.layout {

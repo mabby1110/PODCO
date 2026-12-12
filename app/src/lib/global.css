@@ -130,7 +130,7 @@ button img {
 	border-radius: var(--br-b);
 	background-color: var(--color-honey);
 	backdrop-filter: blur(16px);
-	box-shadow: 0 8px 6px rgba(0, 0, 0, 0.2);
+	box-shadow: 0 4px 4px rgba(0, 0, 0, 0.2);
 }
 .milk {
 	border: none;
@@ -228,6 +228,21 @@ button img {
 	align-self: flex-end;
 	justify-self: flex-end;
 	justify-content: flex-end;
+}
+.panel-controls {
+	position: fixed;
+	top: max(var(--e), 1px);
+	right: max(var(--a), 1px);
+	width: max(36vw, var(--i));
+	max-width: 96vw;
+	margin-inline: auto;
+	height: fit-content;
+	max-height: 40%;
+	min-height: var(--g);
+	display: flex;
+	gap: var(--a);
+	flex-direction: column;
+		z-index: 9999;
 }
 
 /* FORMULARIOS */

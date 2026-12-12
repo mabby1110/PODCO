@@ -63,6 +63,13 @@
 
 <Vista>
 	{#snippet acciones()}
+		<HotButton
+			id_store="modal_editar_pedido"
+			key="w"
+			onclick={() => StoreAplicacion.toggle('modal_editar_pedido')}
+		>
+			Pedido
+		</HotButton>
 		<Controles>
 			{#snippet header()}
 				<ExportarCSV lista_ordenada={lista_filtrada} />
@@ -76,13 +83,6 @@
 				<Searchbar data={catalogo} keyColumns={['codigo', 'descripcion']} bind:lista />
 			{/snippet}
 		</Controles>
-		<HotButton
-			id_store="modal_editar_pedido"
-			key="w"
-			onclick={() => StoreAplicacion.toggle('modal_editar_pedido')}
-		>
-			Pedido
-		</HotButton>
 	{/snippet}
 	{#snippet contenido()}
 		{#if isGrouped}

@@ -19,6 +19,7 @@
 		typed = '';
 		hints = [];
 		StoreHotkeys.setActive(false);
+		StoreAplicacion.set('nav', false);
 		clearTimeout(timeout);
 	}
 	function isTyping(target: EventTarget | null): boolean {
@@ -44,31 +45,54 @@
 			!element.hasAttribute('disabled') &&
 			element.getAttribute('aria-disabled') !== 'true'
 		);
-	}
+	} 
+	const EXCLUDED_SELECTORS = ['.nav-container', '.no-hints']; // Agrega aquí las clases o selectores a excluir
+	const HINT_CHARS = 'ASDFGHJKLZXCVBNMYUIOP'; // Alfabeto sin Q, W, E, R, T (21 letras)
+
 	function generateLabels(count: number): string[] {
+		if (count <= 0) return [];
+
+		const base = HINT_CHARS.length;
+		// Calcula la longitud mínima fija para evitar conflictos de prefijos (ej. "A" vs "AA")
+		const length = count === 1 ? 1 : Math.ceil(Math.log(count) / Math.log(base));
 		const labels: string[] = [];
 
-		for (let i = 0; i < alphabet.length && labels.length < count; i++) {
-			for (let j = 0; j < alphabet.length && labels.length < count; j++) {
-				labels.push(alphabet[i] + alphabet[j]);
+		for (let i = 0; i < count; i++) {
+			let label = '';
+			let num = i;
+
+			for (let j = 0; j < length; j++) {
+				label = HINT_CHARS[num % base] + label;
+				num = Math.floor(num / base);
 			}
+
+			labels.push(label);
 		}
 
 		return labels;
 	}
+
 	function scanDOM() {
-		const container = document.querySelector('.vista .contenido');
+		const container = document.body;
 
 		if (!container) {
 			hints = [];
 			return;
 		}
 
+		const excludedQuery = EXCLUDED_SELECTORS.join(', ');
+
 		const elements = Array.from(
 			container.querySelectorAll<HTMLElement>(
 				'a[href], button, [role="button"], input[type="button"], input[type="submit"], summary, [onclick], [tabindex]:not([tabindex="-1"])'
 			)
-		).filter((element) => isVisible(element));
+		).filter((element) => {
+			if (excludedQuery && element.closest(excludedQuery)) {
+				return false;
+			}
+			return isVisible(element);
+		});
+
 		const labels = generateLabels(elements.length);
 
 		hints = elements.map((element, index) => ({
@@ -81,6 +105,7 @@
 		active = true;
 		typed = '';
 		StoreHotkeys.setActive(true);
+		StoreAplicacion.set('nav', true);
 
 		await tick();
 		scanDOM();
@@ -330,7 +355,7 @@
 
 	.hotkey-status {
 		position: fixed;
-		bottom: 1rem;
+		bottom: var(--g);
 		left: 50%;
 		transform: translateX(-50%);
 		z-index: 1000000;

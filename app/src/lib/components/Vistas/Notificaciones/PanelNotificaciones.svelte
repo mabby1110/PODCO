@@ -3,6 +3,7 @@
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
+	import { StoreAplicacion } from '$lib/stores/app/StoreAplicacion.svelte';
 
 	let {
 		header,
@@ -129,6 +130,12 @@
 			{/if}
 			<p class="panel-title">{tituloBoton}</p>
 			<button
+				class="link"
+				onclick={() => {
+					goto('/notificaciones');
+				}}>todas</button
+			>
+			<button
 				class="jelly accion"
 				type="button"
 				onclick={(e) => {
@@ -197,24 +204,9 @@
 <style>
 	.notif-toggle-btn {
 		position: fixed;
-		top: var(--a, 1rem);
-		right: var(--a, 1rem);
-		z-index: 999;
-	}
-
-	.panel-controls {
-		position: fixed;
-		top: 0;
-		right: 0;
-		z-index: 1000;
-		max-width: 600px;
-		width: 100%;
-		height: fit-content;
-		max-height: 60%;
-		min-height: var(--g);
-		display: flex;
-		gap: var(--a);
-		flex-direction: column;
+		top: var(--a);
+		right: var(--a);
+		z-index: 9999;
 	}
 
 	.panel-controls-local {

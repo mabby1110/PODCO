@@ -81,7 +81,6 @@
 
 	.titulo {
 		padding: var(--b);
-		z-index: 9;
 		width: 100%;
 		min-height: fit-content;
 		position: sticky;

@@ -85,6 +85,5 @@
 		flex-wrap: wrap-reverse;
 		justify-content: flex-end;
 		gap: var(--a);
-		padding: var(--a);
 	}
 </style>

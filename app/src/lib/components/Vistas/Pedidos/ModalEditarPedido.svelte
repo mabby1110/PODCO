@@ -181,22 +181,6 @@
 		cursor: sw-resize !important;
 	}
 
-	.panel-controls {
-		position: fixed;
-		top: max(7vh, 1px);
-		right: max(2vw, 1px);
-		width: max(36vw, var(--i));
-		max-width: 96vw;
-		margin-inline: auto;
-		height: fit-content;
-		max-height: 80%;
-		min-height: var(--g);
-		display: flex;
-		gap: var(--a);
-		flex-direction: column;
-		z-index: 9;
-	}
-
 	.header-actions:active {
 		cursor: grabbing;
 	}

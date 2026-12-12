@@ -153,7 +153,7 @@
 {/if}
 
 <button
-	class="control accion honey"
+	class="control accion honey no-hints"
 	class:activo={show}
 	onclick={() => StoreAplicacion.toggle('controles')}
 >
@@ -166,20 +166,6 @@
 </button>
 
 <style>
-	.panel-controls {
-		position: fixed;
-		top: max(7vh, 1px);
-		right: max(var(--d), 1px);
-		max-width: var(--i);
-		width: 96vw;
-		height: fit-content;
-		max-height: 80%;
-		min-height: var(--g);
-		display: flex;
-		gap: var(--a);
-		flex-direction: column;
-	}
-
 	/* Regla añadida para mostrar el cursor agarrando cuando movemos */
 	.dragging {
 		cursor: grabbing !important;
