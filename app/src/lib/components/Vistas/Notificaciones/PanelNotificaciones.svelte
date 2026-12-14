@@ -2,8 +2,8 @@
 	import { onMount } from 'svelte';
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
-	import { StoreAplicacion } from '$lib/stores/app/StoreAplicacion.svelte';
+	import { goto, invalidateAll } from '$app/navigation';
+	import { SvelteSet } from 'svelte/reactivity';
 
 	let {
 		header,
@@ -18,7 +18,19 @@
 	} = $props();
 
 	let notificaciones = $derived(page.data?.notificaciones ?? []);
-	let noVistas = $derived(notificaciones.filter((n: any) => !n.visto).length);
+	let vistosLocales = $state<Record<string | number, boolean>>({});
+	let detallesAbiertos = $state<Record<string | number, boolean>>({});
+	let eliminadasLocales = new SvelteSet<string | number>();
+
+	let notificacionesVisibles = $derived(
+		notificaciones.filter((n: any) => !eliminadasLocales.has(n.id))
+	);
+	let noVistas = $derived(notificacionesVisibles.filter((n: any) => !esVisto(n)).length);
+	function esVisto(notificacion: any): boolean {
+		return notificacion.id in vistosLocales
+			? vistosLocales[notificacion.id]
+			: Boolean(notificacion.visto);
+	}
 
 	const actionMap: Record<string, string> = {
 		add: 'creó',
@@ -101,6 +113,51 @@
 		setTimeout(calculateQuadrant, 0);
 	}
 
+	async function handleMarcarVisto(notificacion: any) {
+		const estadoAnterior = esVisto(notificacion);
+		const nuevoEstado = !estadoAnterior;
+
+		vistosLocales[notificacion.id] = nuevoEstado;
+
+		try {
+			const res = await fetch('/api/sam', {
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ id: notificacion.id, visto: nuevoEstado })
+			});
+
+			const data = await res.json();
+
+			if (!res.ok) {
+				throw new Error(data.error || 'No se pudo actualizar el estado de la notificación.');
+			}
+		} catch (err) {
+			vistosLocales[notificacion.id] = estadoAnterior;
+			alert(err instanceof Error ? err.message : 'Error de conexión.');
+		}
+	}
+
+async function handleEliminar(notificacion: any) {
+	eliminadasLocales.add(notificacion.id);
+
+	try {
+		const res = await fetch('/api/sam', {
+			method: 'DELETE',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ id: notificacion.id })
+		});
+
+		const data = await res.json();
+
+		if (!res.ok) {
+			throw new Error(data.error || 'No se pudo eliminar la notificación.');
+		}
+
+	} catch (err) {
+		eliminadasLocales.delete(notificacion.id);
+		alert(err instanceof Error ? err.message : 'Error de conexión.');
+	}
+}
 	$effect(() => {
 		if (show) {
 			setTimeout(calculateQuadrant, 0);
@@ -130,12 +187,6 @@
 			{/if}
 			<p class="panel-title">{tituloBoton}</p>
 			<button
-				class="link"
-				onclick={() => {
-					goto('/notificaciones');
-				}}>todas</button
-			>
-			<button
 				class="jelly accion"
 				type="button"
 				onclick={(e) => {
@@ -150,37 +201,58 @@
 		</div>
 
 		<div class="contenido">
-			{#each notificaciones as notificacion (notificacion.id)}
+			{#each notificacionesVisibles as notificacion (notificacion.id)}
 				{@const historial = notificacion.historial_acciones}
-				<div class="notif-card {notificacion.visto ? 'read' : 'unread'}">
+				{@const visto = esVisto(notificacion)}
+				{@const abierto = Boolean(detallesAbiertos[notificacion.id])}
+
+				<div class="notif-card {visto ? 'read' : 'unread'}">
 					<div class="notif-header">
 						<strong>{notificacion.agentes?.nombre ?? 'Sistema'}</strong>
 						<span>{actionMap[historial?.accion] || historial?.accion || 'modificó'}</span>
-						<span>un/a {historial?.tipo_objeto ?? 'registro'}</span>
+						<button
+							class="link"
+							onclick={() => {
+								if (historial?.tipo_objeto && historial?.id_objeto) {
+									goto(`/${historial.tipo_objeto}/${historial.id_objeto}`);
+								}
+							}}
+						>
+							{historial?.tipo_objeto ?? 'registro'}
+						</button>
 					</div>
 
 					<div class="notif-meta">
 						<small>{formatDate(notificacion.fecha_creacion)}</small>
-						{#if !notificacion.visto}
-							<button
-								type="button"
-								class="badge"
-								onclick={() => {
-									if (historial?.tipo_objeto && historial?.id_objeto) {
-										goto(`/${historial.tipo_objeto}/${historial.id_objeto}`);
-									}
-								}}
-							>
-								Nueva
-							</button>
-						{/if}
-					</div>
 
-					{#if historial?.cambios}
-						<details class="notif-details">
-							<summary>Ver datos</summary>
+						<div class="notif-actions">
+							{#if visto}
+								<button
+									type="button"
+									class="link rojo"
+									onclick={() => handleEliminar(notificacion)}
+								>
+									Eliminar
+								</button>
+							{/if}
+							{#if historial?.cambios}
+								<button
+									type="button"
+									class="link"
+									onclick={() => (detallesAbiertos[notificacion.id] = !abierto)}
+								>
+									{abierto ? 'Ocultar datos' : 'Ver más datos'}
+								</button>
+							{/if}
+							<button type="button" class="badge" onclick={() => handleMarcarVisto(notificacion)}>
+								{visto ? 'Visto' : 'Nueva'}
+							</button>
+						</div>
+					</div>
+					{#if historial?.cambios && abierto}
+						<div class="notif-details">
 							<pre><code>{JSON.stringify(historial.cambios, null, 2)}</code></pre>
-						</details>
+						</div>
 					{/if}
 				</div>
 			{:else}
@@ -188,18 +260,17 @@
 			{/each}
 		</div>
 	</div>
-{:else}
-	<button
-		type="button"
-		class="honey accion notif-toggle-btn {show ? 'active' : ''}"
-		onclick={() => (show = !show)}
-	>
-		<img src="/notificacion.svg" alt="options" />
-		{#if noVistas > 0}
-			<span class="notif-count">{noVistas > 99 ? '99+' : noVistas}</span>
-		{/if}
-	</button>
 {/if}
+<button
+	type="button"
+	class="honey accion notif-toggle-btn {show ? 'active' : ''}"
+	onclick={() => (show = !show)}
+>
+	<img src="/notificacion.svg" alt="options" />
+	{#if noVistas > 0}
+		<span class="notif-count">{noVistas > 99 ? '99+' : noVistas}</span>
+	{/if}
+</button>
 
 <style>
 	.notif-toggle-btn {
@@ -288,8 +359,15 @@
 	.notif-meta {
 		display: flex;
 		justify-content: space-between;
-		align-items: center;
 		opacity: 0.8;
+	}
+
+	.notif-actions {
+		display: flex;
+		justify-content: flex-end;
+		align-items: center;
+		gap: 0.5rem;
+		margin-top: 0.25rem;
 	}
 
 	.badge {
@@ -299,12 +377,7 @@
 		font-size: 0.7em;
 		text-transform: uppercase;
 		letter-spacing: 0.5px;
-	}
-
-	.notif-details summary {
 		cursor: pointer;
-		font-size: 0.85em;
-		opacity: 0.8;
 	}
 
 	.notif-details pre {
