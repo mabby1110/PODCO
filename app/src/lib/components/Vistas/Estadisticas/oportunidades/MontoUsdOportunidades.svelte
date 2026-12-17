@@ -1,3 +1,10 @@
+<!--
+  RESUMEN IA:
+  Componente Svelte 5 + ECharts (Gráfico de Barras verticales / agrupadas).
+  Función: Muestra el monto mensual en USD de los pedidos asociados a oportunidades, convirtiendo MXN a USD usando tasas históricas FIX del DOF (`/api/dof/tipo-cambio`).
+  Características: Excluye agente "pruebas", permite a admins agrupar por Total, Agente o Top 5 productos, usa ResizeObserver + isMobile para adaptar etiquetas, rotación y formato compacto ($k) en móvil.
+  Props: `oportunidades` (array de oportunidades con `fecha_creacion`, `agentes` y `pedidos`).
+-->
 <script lang="ts">
 	import * as echarts from 'echarts';
 	import { profile } from '$lib/stores/profileStore.svelte';
@@ -45,9 +52,10 @@
 	type Vista = 'total' | 'agente' | 'producto';
 
 	let { oportunidades = [] }: Props = $props();
-	console.log(oportunidades)
+
 	let chartContainer = $state<HTMLDivElement>();
 	let chart = $state<echarts.ECharts>();
+	let containerWidth = $state(800);
 	let tasas = $state<Record<string, number>>({});
 	let tipoCambio = $state<number | null>(null);
 	let fechaTipoCambio = $state<string | null>(null);
@@ -55,16 +63,34 @@
 	let cargando = $state(false);
 	let vista = $state<Vista>('total');
 
-	const PALETTE = ['#0ea5e9', '#8b5cf6', '#22c55e', '#f59e0b', '#ef4444', '#14b8a6', '#ec4899', '#6366f1'];
+	let isMobile = $derived(containerWidth < 640);
+
+	const PALETTE = [
+		'#0ea5e9',
+		'#8b5cf6',
+		'#22c55e',
+		'#f59e0b',
+		'#ef4444',
+		'#14b8a6',
+		'#ec4899',
+		'#6366f1'
+	];
+
 	const currency = new Intl.NumberFormat('es-MX', {
 		style: 'currency',
 		currency: 'USD',
 		maximumFractionDigits: 0
 	});
 
+	const currencyCompact = new Intl.NumberFormat('es-MX', {
+		style: 'currency',
+		currency: 'USD',
+		notation: 'compact',
+		maximumFractionDigits: 1
+	});
+
 	function parseDate(value: string | Date | null | undefined): Date | null {
 		if (!value) return null;
-
 		const fecha = value instanceof Date ? value : new Date(value);
 		return isNaN(fecha.getTime()) ? null : fecha;
 	}
@@ -81,10 +107,9 @@
 
 	function labelMes(clave: string): string {
 		const [anio, numeroMes] = clave.split('-');
-
 		return new Date(Number(anio), Number(numeroMes) - 1, 1).toLocaleDateString('es-MX', {
 			month: 'short',
-			year: 'numeric'
+			year: '2-digit'
 		});
 	}
 
@@ -99,19 +124,16 @@
 			months.push(monthKey(cursor));
 			cursor.setMonth(cursor.getMonth() + 1);
 		}
-
 		return months;
 	}
 
 	function rateOn(fecha: Date): number | null {
 		const cursor = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
-
 		for (let i = 0; i < 14; i++) {
 			const valor = tasas[toIsoDate(cursor)];
 			if (valor) return valor;
 			cursor.setDate(cursor.getDate() - 1);
 		}
-
 		return tipoCambio;
 	}
 
@@ -120,7 +142,6 @@
 		if (bruto <= 0) return 0;
 
 		const moneda = (pedido.moneda || 'USD').toUpperCase();
-
 		if (moneda === 'USD') return bruto;
 		if (moneda !== 'MXN') return 0;
 
@@ -131,18 +152,18 @@
 	function agentOf(op: Oportunidad) {
 		const id = op.id_agente || op.agentes?.id || 'sin-agente';
 		const name = op.agentes?.nombre?.trim() || id;
-
 		return { id, name };
 	}
 
 	function productOf(pedido: Pedido) {
-		const id = String(pedido.catalogo?.codigo || pedido.id_producto || pedido.catalogo?.id || 'sin-producto');
+		const id = String(
+			pedido.catalogo?.codigo || pedido.id_producto || pedido.catalogo?.id || 'sin-producto'
+		);
 		const name =
 			pedido.catalogo?.codigo ||
 			pedido.catalogo?.descripcion ||
 			pedido.catalogo?.tipo_producto?.nombre ||
 			id;
-
 		return { id, name };
 	}
 
@@ -151,7 +172,11 @@
 		return sorted.length ? fillMonths(sorted[0], sorted[sorted.length - 1]) : [];
 	}
 
-	function seriesFrom(cells: Map<string, Map<string, number>>, names: Map<string, string>, months: string[]): Serie[] {
+	function seriesFrom(
+		cells: Map<string, Map<string, number>>,
+		names: Map<string, string>,
+		months: string[]
+	): Serie[] {
 		return Array.from(names.entries())
 			.map(([id, name]) => ({
 				id,
@@ -196,7 +221,6 @@
 		fetch(`/api/dof/tipo-cambio?desde=${desde}&hasta=${hasta}`, { signal: controller.signal })
 			.then(async (response) => {
 				if (!response.ok) throw new Error('DOF no disponible');
-
 				const data = (await response.json()) as DofRates;
 				tasas = data.tasas ?? {};
 				tipoCambio = data.valor;
@@ -223,7 +247,6 @@
 
 		oportunidadesValidas.forEach((op) => {
 			if (!op.pedidos?.length) return;
-
 			const fecha = parseDate(op.fecha_creacion);
 			if (!fecha) return;
 
@@ -269,7 +292,9 @@
 				.slice(0, 5)
 				.map(([id]) => id);
 			const names = new Map(topIds.map((id) => [id, productNames.get(id) || id]));
-			const cells = new Map(topIds.map((id) => [id, byProduct.get(id) ?? new Map<string, number>()]));
+			const cells = new Map(
+				topIds.map((id) => [id, byProduct.get(id) ?? new Map<string, number>()])
+			);
 
 			return {
 				categorias,
@@ -291,12 +316,19 @@
 		if (!chartContainer) return;
 
 		chart = echarts.init(chartContainer);
+		containerWidth = chartContainer.clientWidth;
 
-		const handleResize = () => chart?.resize();
-		window.addEventListener('resize', handleResize);
+		const observer = new ResizeObserver((entries) => {
+			for (const entry of entries) {
+				containerWidth = entry.contentRect.width;
+			}
+			chart?.resize();
+		});
+
+		observer.observe(chartContainer);
 
 		return () => {
-			window.removeEventListener('resize', handleResize);
+			observer.disconnect();
 			chart?.dispose();
 		};
 	});
@@ -305,6 +337,8 @@
 		if (!chart) return;
 
 		const grouped = vista !== 'total';
+		const formatAxis = isMobile ? currencyCompact : currency;
+
 		const option: echarts.EChartsCoreOption = {
 			title: {
 				text: 'Monto en USD',
@@ -316,12 +350,15 @@
 							: fechaTipoCambio && tipoCambio
 								? `MXN convertido con FIX DOF ${tipoCambio.toFixed(4)} (${fechaTipoCambio})`
 								: 'cantidad × precio unitario por mes',
-				left: 'center'
+				left: 'center',
+				textStyle: { fontSize: isMobile ? 14 : 16 },
+				subtextStyle: { fontSize: isMobile ? 11 : 12 }
 			},
 			legend: grouped
 				? {
-						top: 52,
-						type: 'scroll'
+						bottom: 0,
+						type: 'scroll',
+						textStyle: { fontSize: isMobile ? 11 : 12 }
 					}
 				: { show: false },
 			tooltip: {
@@ -329,9 +366,10 @@
 				axisPointer: { type: 'shadow' },
 				formatter: (params: unknown) => {
 					const items = Array.isArray(params) ? params : [params];
-					const axis = (items[0] as { axisValue?: string; name?: string } | undefined)?.axisValue
-						?? (items[0] as { name?: string } | undefined)?.name
-						?? '';
+					const axis =
+						(items[0] as { axisValue?: string; name?: string } | undefined)?.axisValue ??
+						(items[0] as { name?: string } | undefined)?.name ??
+						'';
 					const filas = items
 						.filter((item): item is { marker?: string; seriesName?: string; value?: number } =>
 							Boolean(item && typeof item === 'object')
@@ -345,38 +383,45 @@
 				}
 			},
 			grid: {
-				left: '3%',
-				right: '4%',
-				bottom: '8%',
-				top: grouped ? '32%' : '25%',
+				left: isMobile ? 8 : 16,
+				right: isMobile ? 10 : 16,
+				top: 64,
+				bottom: grouped ? 48 : 24,
 				containLabel: true
 			},
 			xAxis: {
 				type: 'category',
 				data: chartData.categorias,
 				axisLabel: {
-					interval: 0
+					interval: isMobile && chartData.categorias.length > 8 ? 'auto' : 0,
+					rotate: isMobile || chartData.categorias.length > 8 ? 35 : 0,
+					fontSize: isMobile ? 10 : 12
 				}
 			},
 			yAxis: {
 				type: 'value',
-				name: 'USD',
+				name: isMobile ? '' : 'USD',
+				splitLine: { lineStyle: { type: 'dashed', color: '#e2e8f0' } },
 				axisLabel: {
-					formatter: (value: number) => currency.format(value)
+					fontSize: isMobile ? 10 : 12,
+					formatter: (value: number) => formatAxis.format(value)
 				}
 			},
 			series: chartData.series.map((serie, index) => ({
 				name: serie.name,
 				type: 'bar',
-				barMaxWidth: grouped ? 28 : 55,
+				barMaxWidth: grouped ? (isMobile ? 16 : 28) : isMobile ? 32 : 55,
 				data: serie.data,
-				label: grouped
-					? { show: false }
-					: {
-							show: true,
-							position: 'top',
-							formatter: (params: { value?: number }) => currency.format(Number(params.value) || 0)
-						},
+				label:
+					grouped || isMobile
+						? { show: false }
+						: {
+								show: true,
+								position: 'top',
+								fontSize: 11,
+								formatter: (params: { value?: number }) =>
+									currencyCompact.format(Number(params.value) || 0)
+							},
 				itemStyle: {
 					color: PALETTE[index % PALETTE.length],
 					borderRadius: [6, 6, 0, 0]
@@ -417,61 +462,76 @@
 		{/if}
 	</div>
 
-	<div bind:this={chartContainer} style="width: 100%; height: 100%;"></div>
+	<div class="chart-wrapper" bind:this={chartContainer}></div>
 </div>
 
 <style>
+	.grafica {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		min-height: 430px;
+	}
 	.header {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
 		flex-wrap: wrap;
-		gap: 16px;
+		gap: 12px;
 		margin-bottom: 12px;
 	}
-
 	.total-container {
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: 2px;
 	}
-
 	.total-label {
-		font-size: 13px;
+		font-size: 12px;
 		color: #64748b;
 	}
-
 	.total-number {
-		font-size: 28px;
+		font-size: 24px;
 		font-weight: 700;
 		color: #1e293b;
+		line-height: 1.1;
 	}
-
 	.meta {
-		font-size: 12px;
+		font-size: 11px;
 		color: #64748b;
 	}
-
 	.meta.error {
-		color: #b45309;
+		color: #dc2626;
 	}
-
 	.vista-select {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
 		font-size: 12px;
-		color: #64748b;
 		font-weight: 600;
+		color: #475569;
 	}
-
 	.vista-select select {
-		border: none;
-		background: #f1f5f9;
-		color: #1e293b;
+		padding: 6px 10px;
+		font-size: 13px;
 		font-weight: 600;
-		padding: 8px 12px;
+		color: #334155;
+		background: #ffffff;
+		border: 1px solid #cbd5e1;
 		border-radius: 8px;
 		cursor: pointer;
+	}
+	.chart-wrapper {
+		width: 100%;
+		flex: 1;
+		min-height: 350px;
+	}
+	@media (max-width: 640px) {
+		.total-number {
+			font-size: 20px;
+		}
+		.vista-select select {
+			padding: 5px 10px;
+			font-size: 12px;
+		}
 	}
 </style>

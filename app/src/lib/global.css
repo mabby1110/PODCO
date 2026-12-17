@@ -242,7 +242,7 @@ button img {
 	display: flex;
 	gap: var(--a);
 	flex-direction: column;
-		z-index: 9999;
+	z-index: 9999;
 }
 
 /* FORMULARIOS */
@@ -329,7 +329,11 @@ section .section-block {
 	gap: var(--y);
 }
 .grafica {
-	min-width: max(40vw, var(--h));
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	min-height: 430px;
+	max-height: 60vh;
 }
 
 /* DROP ZONE */
