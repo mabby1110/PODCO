@@ -17,7 +17,6 @@ const supabaseHandle: Handle = async ({ event, resolve }) => {
 						...options,
 						path: '/',
 						sameSite: 'lax',
-						httpOnly: true,
 						secure: process.env.NODE_ENV === 'production'
 					})
 				);

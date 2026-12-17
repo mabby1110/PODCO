@@ -250,7 +250,7 @@
 					{editando}
 					historia={oportunidad?.historia}
 					id_oportunidad={oportunidad?.id}
-					action={'/oportunidades?/actualizarOportunidad'}
+					action={'/oportunidades?/update'}
 				/>
 			</div>
 		</section>

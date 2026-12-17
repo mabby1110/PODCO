@@ -1,9 +1,8 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import type { Snippet } from 'svelte';
-	import { page } from '$app/state';
-	import { goto, invalidateAll } from '$app/navigation';
-	import { SvelteSet } from 'svelte/reactivity';
+	import { goto } from '$app/navigation';
+	import { notificacionesStore } from '$lib/stores/api/sam/notificaciones.svelte';
+	import { sonido } from '$lib/stores/api/sam/sonido.svelte';
 
 	let {
 		header,
@@ -17,20 +16,7 @@
 		show?: boolean;
 	} = $props();
 
-	let notificaciones = $derived(page.data?.notificaciones ?? []);
-	let vistosLocales = $state<Record<string | number, boolean>>({});
 	let detallesAbiertos = $state<Record<string | number, boolean>>({});
-	let eliminadasLocales = new SvelteSet<string | number>();
-
-	let notificacionesVisibles = $derived(
-		notificaciones.filter((n: any) => !eliminadasLocales.has(n.id))
-	);
-	let noVistas = $derived(notificacionesVisibles.filter((n: any) => !esVisto(n)).length);
-	function esVisto(notificacion: any): boolean {
-		return notificacion.id in vistosLocales
-			? vistosLocales[notificacion.id]
-			: Boolean(notificacion.visto);
-	}
 
 	const actionMap: Record<string, string> = {
 		add: 'creó',
@@ -61,18 +47,6 @@
 	let initialY = 0;
 
 	let panel: HTMLDivElement | undefined = $state();
-	let quadrantY = $state('top');
-	let quadrantX = $state('left');
-
-	function calculateQuadrant() {
-		if (!panel) return;
-		const rect = panel.getBoundingClientRect();
-		const centerX = rect.left + rect.width / 2;
-		const centerY = rect.top + rect.height / 2;
-
-		quadrantX = centerX > window.innerWidth / 2 ? 'right' : 'left';
-		quadrantY = centerY > window.innerHeight / 2 ? 'bottom' : 'top';
-	}
 
 	function handleKeyDown(event: KeyboardEvent) {
 		if (event.altKey && event.key === '3') {
@@ -95,13 +69,11 @@
 		if (!isDragging) return;
 		x = initialX + (event.clientX - startX);
 		y = initialY + (event.clientY - startY);
-		calculateQuadrant();
 	}
 
 	function onMouseUp() {
 		if (isDragging) {
 			isDragging = false;
-			calculateQuadrant();
 		}
 	}
 
@@ -112,62 +84,6 @@
 		isMaximized = false;
 		setTimeout(calculateQuadrant, 0);
 	}
-
-	async function handleMarcarVisto(notificacion: any) {
-		const estadoAnterior = esVisto(notificacion);
-		const nuevoEstado = !estadoAnterior;
-
-		vistosLocales[notificacion.id] = nuevoEstado;
-
-		try {
-			const res = await fetch('/api/sam', {
-				method: 'PATCH',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ id: notificacion.id, visto: nuevoEstado })
-			});
-
-			const data = await res.json();
-
-			if (!res.ok) {
-				throw new Error(data.error || 'No se pudo actualizar el estado de la notificación.');
-			}
-		} catch (err) {
-			vistosLocales[notificacion.id] = estadoAnterior;
-			alert(err instanceof Error ? err.message : 'Error de conexión.');
-		}
-	}
-
-async function handleEliminar(notificacion: any) {
-	eliminadasLocales.add(notificacion.id);
-
-	try {
-		const res = await fetch('/api/sam', {
-			method: 'DELETE',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ id: notificacion.id })
-		});
-
-		const data = await res.json();
-
-		if (!res.ok) {
-			throw new Error(data.error || 'No se pudo eliminar la notificación.');
-		}
-
-	} catch (err) {
-		eliminadasLocales.delete(notificacion.id);
-		alert(err instanceof Error ? err.message : 'Error de conexión.');
-	}
-}
-	$effect(() => {
-		if (show) {
-			setTimeout(calculateQuadrant, 0);
-		}
-	});
-
-	onMount(() => {
-		window.addEventListener('resize', calculateQuadrant);
-		return () => window.removeEventListener('resize', calculateQuadrant);
-	});
 </script>
 
 <svelte:window onkeydown={handleKeyDown} onmousemove={onMouseMove} onmouseup={onMouseUp} />
@@ -186,6 +102,15 @@ async function handleEliminar(notificacion: any) {
 				{@render header()}
 			{/if}
 			<p class="panel-title">{tituloBoton}</p>
+			<button class="jelly accion" onclick={() => sonido.toggle()}>
+				{#if sonido.activado}
+					<icon name="bell-ring" />
+					Desactivar sonido
+				{:else}
+					<icon name="bell-off" />
+					Activar sonido
+				{/if}
+			</button>
 			<button
 				class="jelly accion"
 				type="button"
@@ -201,19 +126,20 @@ async function handleEliminar(notificacion: any) {
 		</div>
 
 		<div class="contenido">
-			{#each notificacionesVisibles as notificacion (notificacion.id)}
+			{#each notificacionesStore.items as notificacion (notificacion.id)}
 				{@const historial = notificacion.historial_acciones}
-				{@const visto = esVisto(notificacion)}
 				{@const abierto = Boolean(detallesAbiertos[notificacion.id])}
 
-				<div class="notif-card {visto ? 'read' : 'unread'}">
+				<div class="notif-card {notificacion.visto ? 'read' : 'unread'}">
 					<div class="notif-header">
-						<strong>{notificacion.agentes?.nombre ?? 'Sistema'}</strong>
-						<span>{actionMap[historial?.accion] || historial?.accion || 'modificó'}</span>
-						<button
+						<strong>{historial?.agentes?.nombre ?? 'Sistema'}</strong>
+						<span>{actionMap[historial?.accion ?? ''] || historial?.accion || 'modificó'}</span
+						><button
 							class="link"
 							onclick={() => {
 								if (historial?.tipo_objeto && historial?.id_objeto) {
+									show = false;
+									notificacionesStore.marcarVisto(notificacion.id);
 									goto(`/${historial.tipo_objeto}/${historial.id_objeto}`);
 								}
 							}}
@@ -226,11 +152,11 @@ async function handleEliminar(notificacion: any) {
 						<small>{formatDate(notificacion.fecha_creacion)}</small>
 
 						<div class="notif-actions">
-							{#if visto}
+							{#if notificacion.visto}
 								<button
 									type="button"
 									class="link rojo"
-									onclick={() => handleEliminar(notificacion)}
+									onclick={() => notificacionesStore.eliminar(notificacion.id)}
 								>
 									Eliminar
 								</button>
@@ -244,11 +170,16 @@ async function handleEliminar(notificacion: any) {
 									{abierto ? 'Ocultar datos' : 'Ver más datos'}
 								</button>
 							{/if}
-							<button type="button" class="badge" onclick={() => handleMarcarVisto(notificacion)}>
-								{visto ? 'Visto' : 'Nueva'}
+							<button
+								type="button"
+								class="badge"
+								onclick={() => notificacionesStore.marcarVisto(notificacion.id)}
+							>
+								{notificacion.visto ? 'Visto' : 'Nueva'}
 							</button>
 						</div>
 					</div>
+
 					{#if historial?.cambios && abierto}
 						<div class="notif-details">
 							<pre><code>{JSON.stringify(historial.cambios, null, 2)}</code></pre>
@@ -261,14 +192,17 @@ async function handleEliminar(notificacion: any) {
 		</div>
 	</div>
 {/if}
+
 <button
 	type="button"
 	class="honey accion notif-toggle-btn {show ? 'active' : ''}"
 	onclick={() => (show = !show)}
 >
 	<img src="/notificacion.svg" alt="options" />
-	{#if noVistas > 0}
-		<span class="notif-count">{noVistas > 99 ? '99+' : noVistas}</span>
+	{#if notificacionesStore.noVistas > 0}
+		<span class="notif-count">
+			{notificacionesStore.noVistas > 99 ? '99+' : notificacionesStore.noVistas}
+		</span>
 	{/if}
 </button>
 

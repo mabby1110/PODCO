@@ -1,5 +1,5 @@
 import { generateId } from '$lib/server/google/sheets';
-import { registrarEventoSAM } from '$lib/server/sam';
+import { obtenerInvolucrados, registrarEventoSAM } from '$lib/server/sam';
 import { fail, type Actions } from '@sveltejs/kit';
 export const actions: Actions = {
 	add: async ({ request, locals: { supabase, user } }) => {
@@ -41,7 +41,7 @@ export const actions: Actions = {
 			idObjeto: result.id,
 			accion: 'add',
 			cambios: data,
-			destinatarios: [user.id],
+			destinatarios: obtenerInvolucrados(result),
 			notificarAlAutor: true
 		});
 
@@ -99,7 +99,7 @@ export const actions: Actions = {
 			idObjeto: result.id,
 			accion: 'update',
 			cambios: data,
-			destinatarios: [user.id],
+			destinatarios: obtenerInvolucrados(result),
 			notificarAlAutor: true
 		});
 

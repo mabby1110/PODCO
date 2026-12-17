@@ -65,26 +65,20 @@ export const load: LayoutServerLoad = async ({ depends, locals: { supabase, sess
 
 	let queryNotificaciones = supabase
 		.from('notificaciones')
-		.select('*, agentes(nombre), historial_acciones(*)')
+		.select('*, historial_acciones!inner(*, agentes(nombre))')
+		.eq('id_agente', profile.id)
 		.order('fecha_creacion', { ascending: false })
-		.limit(20); // ajusta la cantidad de registros que necesitas
+		.limit(20);
 
 	if (profile?.isAdmin) {
 		const { data: perfiles } = await supabaseAdmin.from('agentes').select('*').is('isOper', false);
-		queryNotificaciones = queryNotificaciones.eq('id_agente', profile.id);
 		agentes = perfiles || [];
-	} else if (profile?.isOper) {
-		const { data: perfiles } = await supabaseAdmin.from('agentes').select('*').is('isOper', false);
-		agentes = perfiles || [];
-		queryOportunidades = queryOportunidades.gte('fase', 3);
-		queryActividades = queryActividades.eq('id_agente', profile.id);
 	} else {
 		queryOportunidades = queryOportunidades.eq('id_agente', profile.id);
 		queryActividades = queryActividades.eq('id_agente', profile.id);
 		queryDocumentos = queryDocumentos.eq('id_agente', profile.id);
 		queryPedidos = queryPedidos.eq('id_agente', profile.id);
 		queryCotizaciones = queryCotizaciones.eq('id_agente', profile.id);
-		queryNotificaciones = queryNotificaciones.eq('id_agente', profile.id);
 	}
 
 	// Cargar todo el catálogo por bloques de 1000 registros

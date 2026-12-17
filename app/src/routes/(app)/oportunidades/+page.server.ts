@@ -1,5 +1,5 @@
 // page.server.ts
-import { registrarEventoSAM } from '$lib/server/sam';
+import { obtenerInvolucrados, registrarEventoSAM } from '$lib/server/sam';
 import { construirDatosCliente, construirDatosOportunidad } from '$lib/server/supabase/util';
 import { fail, type Actions } from '@sveltejs/kit';
 
@@ -51,13 +51,13 @@ export const actions: Actions = {
 			idObjeto: result.id,
 			accion: 'add',
 			cambios: data,
-			destinatarios: [user.id],
+			destinatarios: obtenerInvolucrados(result),
 			notificarAlAutor: true
 		});
 
 		return { success: true, id: result.id };
 	},
-	actualizarOportunidad: async ({ request, locals: { supabase, user } }) => {
+	update: async ({ request, locals: { supabase, user } }) => {
 		if (!user) return 0;
 		const formData = await request.formData();
 		const data = Object.fromEntries(formData.entries());
@@ -83,16 +83,17 @@ export const actions: Actions = {
 		if (error) {
 			throw new Error(error.message);
 		}
+		console.log(result);
 
-		// Registro centralizado en SAM
+		// Registro centralizado en SAM (notificarAlAutor ya es true por defecto)
 		await registrarEventoSAM(supabase, {
 			idAgente: user.id,
+			idAutorObjeto: result.id_agente,
 			tipoObjeto: 'oportunidades',
 			idObjeto: result.id,
 			accion: 'update',
 			cambios: data,
-			destinatarios: [user.id],
-			notificarAlAutor: true
+			destinatarios: obtenerInvolucrados(result)
 		});
 
 		return {
