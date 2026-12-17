@@ -160,8 +160,8 @@
 		const prefijo = limite === 'todos' ? `Todos (${chartData.mostrando})` : `Top ${chartData.mostrando}`;
 		const titulo =
 			orden === 'desc'
-				? `${prefijo} - Mejores clientes`
-				: `${prefijo} - Clientes con menos oportunidades`;
+				? `${prefijo} - Clientes mas atendidos`
+				: `${prefijo} - Clientes menos atendidos`;
 
 		const option: echarts.EChartsCoreOption = {
 			title: {
