@@ -22,6 +22,7 @@
 	} = $props();
 
 	let mounted = $state(false);
+	let show_estadisticas = $derived(StoreAplicacion.value.stats);
 
 	onMount(() => {
 		mounted = true;
@@ -33,7 +34,9 @@
 </script>
 
 <div class="portada">
-	<h2>{page.url.pathname.toLocaleUpperCase()}</h2>
+	<button class="jelly" onclick={()=>StoreAplicacion.toggle('stats')}>
+		<h2>{page.url.pathname.toLocaleUpperCase()}</h2>
+	</button>
 	{#if portada}
 		{@render portada()}
 	{/if}
@@ -45,9 +48,11 @@
 	class:fullscreen
 	use:arrowScroll={{ step: 40, enabled: true }}
 >
-	{#if estadisticas}
-		<div class="estadisticas">
-			{@render estadisticas()}
+	{#if estadisticas && show_estadisticas}
+		<div class="portada">
+			<div class="estadisticas">
+				{@render estadisticas()}
+			</div>
 		</div>
 	{/if}
 	{#if contenido && mounted}
@@ -80,7 +85,6 @@
 		overflow-x: auto;
 		gap: var(--a);
 		padding: var(--b);
-		min-height: max(40vh, var(--i));
 	}
 	.vista {
 		position: relative;

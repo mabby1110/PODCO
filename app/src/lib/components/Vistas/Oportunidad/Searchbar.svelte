@@ -110,7 +110,7 @@
 					required
 				/>
 				{#if keyword}
-					<div class="results milk" in:slide>
+					<div class="results">
 						{#if filteredData.length > 0}
 							{#each filteredData as item (item.id)}
 								<button
@@ -121,7 +121,7 @@
 										selectItem(item);
 									}}
 								>
-									<span class="meta">{item.razon_social || item.nombre_comercial}</span>
+									{item.razon_social || item.nombre_comercial}
 								</button>
 							{/each}
 						{:else}
@@ -139,12 +139,13 @@
 		padding: var(--a);
 		display: flex;
 		flex-direction: column;
+		justify-content: flex-start;
 		max-height: var(--g);
 		overflow: auto;
 		width: 100%;
 	}
-	.meta {
-		font-size: 0.85em;
+	.jelly {
+		text-align: start;
 	}
 	.no-results {
 		padding: var(--a);

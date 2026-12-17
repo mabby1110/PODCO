@@ -6,6 +6,7 @@
 	import EditableSelect from '$lib/components/Vistas/Cliente/EditableSelect.svelte';
 	import FormEditableContact from '$lib/components/Vistas/Cliente/FormEditableContact.svelte';
 	import PrevistaOportunidad from '$lib/components/Vistas/Oportunidad/PrevistaOportunidad.svelte';
+	import { StoreAplicacion } from '$lib/stores/app/StoreAplicacion.svelte';
 	import { appState } from '$lib/stores/appState.svelte';
 	import { profile } from '$lib/stores/profileStore.svelte';
 
@@ -214,7 +215,7 @@
 	{#snippet acciones()}
 		<div class="submit panel">
 			<button onclick={() => (editando = !editando)} class="honey {editando}">Editar</button>
-			<button onclick={() => appState.toggleModalOp()} class="honey">+Oportunidad</button>
+			<button onclick={() => StoreAplicacion.set('modal_nueva_oportunidad', true)} class="honey">+Oportunidad</button>
 			<NavButton />
 		</div>
 	{/snippet}

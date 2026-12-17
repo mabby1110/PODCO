@@ -5,6 +5,7 @@ import { getCookieJSON, setCookieJSON } from '$lib/utils/cookies';
 
 export interface AppState {
     nav: boolean;
+    stats: boolean;
     controles: boolean;
     retraer: boolean;
     leyenda: boolean;
@@ -21,6 +22,7 @@ const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 const defaultState: AppState = {
     nav: false,
+    stats: true,
     controles: false,
     retraer: false,
     leyenda: false,

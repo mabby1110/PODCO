@@ -8,6 +8,10 @@
 	import Lista from '$lib/components/Tarjetas/Lista.svelte';
 	import Vista from '$lib/components/Tarjetas/Vista.svelte';
 	import PreviewCliente from '$lib/components/Vistas/Cliente/PreviewCliente.svelte';
+	import CalidadCarteraXAgente from '$lib/components/Vistas/Estadisticas/clientes/CalidadCarteraXAgente.svelte';
+	import CrecimientoCarteraXTiempo from '$lib/components/Vistas/Estadisticas/clientes/CrecimientoCarteraXTiempo.svelte';
+	import ParticipacionXSector from '$lib/components/Vistas/Estadisticas/clientes/ParticipacionXSector.svelte';
+	import RecuentoOportunidadesXClienteXAgente from '$lib/components/Vistas/Estadisticas/clientes/RecuentoOportunidadesXClienteXAgente.svelte';
 	import { StoreAplicacion } from '$lib/stores/app/StoreAplicacion.svelte';
 	import { StoreModList } from '$lib/stores/StoreModList.svelte';
 	import { extraerColumnas, filterData, groupData, sortData } from '$lib/utils/ModList';
@@ -27,6 +31,12 @@
 </script>
 
 <Vista>
+	{#snippet estadisticas()}
+		<RecuentoOportunidadesXClienteXAgente clientes={lista_filtrada} />
+		<ParticipacionXSector clientes={lista_filtrada} />
+		<CalidadCarteraXAgente clientes={lista_filtrada} />
+		<CrecimientoCarteraXTiempo clientes={lista_filtrada} />
+	{/snippet}
 	{#snippet acciones()}
 		<Controles>
 			{#snippet header()}
@@ -47,7 +57,7 @@
 
 	{#snippet contenido()}
 		{#if !isGrouped}
-			<Lista items={lista_ordenada}>
+			<Lista items={lista_filtrada}>
 				{#snippet children(elemento)}
 					<PreviewCliente client={elemento} />
 				{/snippet}
