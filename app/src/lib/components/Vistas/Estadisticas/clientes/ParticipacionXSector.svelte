@@ -172,6 +172,7 @@
 		flex-direction: column;
 		width: 100%;
 		min-height: 420px;
+		max-height: 60vh;
 	}
 	.header {
 		display: flex;
