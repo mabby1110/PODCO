@@ -24,15 +24,16 @@
 	import Cotizacion from '$lib/components/Vistas/Pedidos/Cotizacion.svelte';
 	import Cotizaciones from '$lib/components/Vistas/Pedidos/Cotizaciones.svelte';
 	import TarjetaListaDocumentos from '$lib/components/Vistas/Documentos/TarjetaListaDocumentos.svelte';
-
-	onMount(() => StorePedidoEditar.toggleModal(false));
-
+	import { StoreOportunidades } from '$lib/stores/oportunidades/StoreOportunidades.svelte';
 	// ESTADO
-	const oportunidad = $derived(page.data.oportunidad);
-	const potencial_venta = $derived(oportunidad.pedidos.some((p) => p.fase == 2));
-	const cotizaciones = $derived(oportunidad.pedidos.some((p) => p.fase == 3));
-	const ventas = $derived(oportunidad.pedidos.filter((p) => p.fase == 4) || []);
-	let fase = $derived(fasesOportunidad[oportunidad.fase]);
+	const oportunidad = $derived(
+		StoreOportunidades.obtenerPorId(page.params.op) ?? page.data.oportunidad
+	);
+
+	const potencial_venta = $derived(oportunidad?.pedidos?.some((p) => p.fase == 2) ?? false);
+	const cotizaciones = $derived(oportunidad?.pedidos?.some((p) => p.fase == 3) ?? false);
+	const ventas = $derived(oportunidad?.pedidos?.filter((p) => p.fase == 4) ?? []);
+	let fase = $derived(oportunidad ? fasesOportunidad[oportunidad.fase] : undefined);
 	let editando = $state(false);
 
 	// CRUD
@@ -52,6 +53,7 @@
 		await goto('/pedidos');
 		StoreAplicacion.set('modal_editar_pedido', true);
 	}
+	onMount(() => StorePedidoEditar.toggleModal(false));
 </script>
 
 <Card headerStyle={fase.estilo}>
@@ -182,7 +184,7 @@
 
 				<div class="section-content">
 					{#if potencial_venta}
-						<TarjetaPotencialDeVenta {oportunidad}/>
+						<TarjetaPotencialDeVenta {oportunidad} />
 					{:else}
 						<button class="butter" onclick={relacionarPedido}>+Potencial de venta</button>
 					{/if}

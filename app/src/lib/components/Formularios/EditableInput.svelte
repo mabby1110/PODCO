@@ -55,9 +55,7 @@
 			if (result.type === 'success') {
 				value = editedValue;
 				isEditing = false;
-				await invalidateAll();
 			}
-
 			isSubmitting = false;
 		};
 	}

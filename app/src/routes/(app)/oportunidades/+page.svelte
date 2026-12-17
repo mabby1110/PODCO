@@ -17,8 +17,9 @@
 	import RecuentoOportunidades from '$lib/components/Vistas/Estadisticas/oportunidades/RecuentoOportunidades.svelte';
 	import MontoUsdOportunidades from '$lib/components/Vistas/Estadisticas/oportunidades/MontoUsdOportunidades.svelte';
 	import Lista from '$lib/components/Tarjetas/Lista.svelte';
+	import { StoreOportunidades } from '$lib/stores/oportunidades/StoreOportunidades.svelte';
 
-	let { oportunidades } = $derived(page.data);
+	let oportunidades = $derived(StoreOportunidades.lista);
 	let currentRoute = $derived(page.url.pathname);
 
 	// Convertido a $state para soportar bind:lista
