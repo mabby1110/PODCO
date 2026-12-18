@@ -333,7 +333,7 @@ section .section-block {
 	flex-direction: column;
 	width: 100%;
 	min-height: 430px;
-	max-height: 60vh;
+	max-height: 80vh;
 }
 
 /* DROP ZONE */
