@@ -335,6 +335,9 @@ section .section-block {
 	min-height: 430px;
 	max-height: 80vh;
 }
+.alerta-error {
+	color: var(--color-error);
+}
 
 /* DROP ZONE */
 .drop-zone {

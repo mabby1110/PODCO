@@ -119,16 +119,13 @@
 				const esBorrador = pedidos.some(
 					(p) => p.fase == 1 && p.id_oportunidad !== StoreContextoRelacion.id_oportunidad
 				);
-				if (esBorrador && StoreContextoRelacion.id_oportunidad) {
+				if (esBorrador && StoreContextoRelacion.id_oportunidad && recuentoAgrupaciones.length == 1) {
 					accion = '/documentos?/crearPotencial';
 					formData.append('idOportunidad', StoreContextoRelacion.id_oportunidad);
 					formData.append('pedidosACrear', JSON.stringify(pedidos));
 				} else {
 					formData.append('pedidosAActualizar', JSON.stringify(pedidos));
 					accion = '/pedidos?/actualizarPedido';
-				}
-				if (recuentoAgrupaciones.length == 1) {
-					formData.append('pedidosACrear', JSON.stringify(productos));
 				}
 				if (StoreContextoRelacion.id_oportunidad) {
 					formData.append('idOportunidad', StoreContextoRelacion.id_oportunidad);

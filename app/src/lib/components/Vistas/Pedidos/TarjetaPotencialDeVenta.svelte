@@ -1,18 +1,19 @@
 <!-- SelecciónCotizacion.svelte -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { StoreCotizado } from '$lib/stores/pedidos/StorePedidoOportunidad.svelte';
-	import CrearCotizacion from '../Documentos/CrearCotizacion.svelte';
+	import { goto } from '$app/navigation';
 	import { fasesPedido } from '$lib';
+	import { StoreCotizado } from '$lib/stores/pedidos/StorePedidoOportunidad.svelte';
 	import { StorePedidoEditar } from '$lib/stores/pedidos/StorePedidoEditar.svelte';
 	import { StorePedidoNuevo } from '$lib/stores/pedidos/StorePedidoNuevo.svelte';
 	import { StoreContextoRelacion } from '$lib/stores/pedidos/StoreContextoRelacion.svelte';
-	import { goto } from '$app/navigation';
 	import { StoreAplicacion } from '$lib/stores/app/StoreAplicacion.svelte';
+	import CrearCotizacion from '../Documentos/CrearCotizacion.svelte';
 	import ItemLista from '$lib/components/Tarjetas/ItemLista.svelte';
 
 	interface Pedido {
 		id: string;
+		fase: number | null;
 		id_agrupacion: string | null;
 		id_cotizacion: string | null;
 		precio_unitario: number | null;
@@ -21,13 +22,15 @@
 		ref?: string | null;
 		catalogo?: { codigo?: string | null } | null;
 	}
+
 	interface Grupo {
 		nombre_grupo: string;
 		grupo: Pedido[];
 	}
+
 	interface Oportunidad {
 		id: string;
-		pedidos: Pedido[];
+		pedidos?: Pedido[];
 		clientes?: {
 			nombre_comercial?: string | null;
 			razon_social?: string | null;
@@ -35,7 +38,16 @@
 	}
 
 	let { oportunidad }: { oportunidad: Oportunidad } = $props();
-	const potencialVenta = $derived(oportunidad.pedidos.filter((p) => p.id_cotizacion == null));
+
+	const potencialVenta = $derived.by(() => {
+		const vistos = new Set<string>();
+		return (oportunidad.pedidos ?? []).filter((p) => {
+			if (p.fase !== 2 || p.id_cotizacion != null || vistos.has(p.id)) return false;
+			vistos.add(p.id);
+			return true;
+		});
+	});
+
 	const grupos = $derived.by<Grupo[]>(() => {
 		const mapa = new Map<string, Grupo>();
 		for (const pedido of potencialVenta) {
@@ -60,9 +72,9 @@
 	$effect(() => {
 		const vigentes = new Set(potencialVenta.map((p) => p.id));
 		untrack(() => {
-			StoreCotizado.carrito
-				.filter((item) => !vigentes.has(item.id))
-				.forEach((item) => StoreCotizado.pop(item.id));
+			for (const item of StoreCotizado.carrito) {
+				if (!vigentes.has(item.id)) StoreCotizado.pop(item.id);
+			}
 		});
 	});
 
@@ -70,20 +82,24 @@
 		if (idsSeleccionados.has(id)) StoreCotizado.pop(id);
 		else StoreCotizado.push(id);
 	}
+
 	function seleccionarGrupo(grupo: Pedido[]) {
 		const pendientes = grupo.filter((p) => !idsSeleccionados.has(p.id));
 		if (pendientes.length === 0) grupo.forEach((p) => StoreCotizado.pop(p.id));
 		else StoreCotizado.pushLista(pendientes);
 	}
+
 	function normalizarMoneda(moneda: string | null | undefined): string {
 		if (!moneda) return 'USD';
 		const m = moneda.toUpperCase();
 		return m === 'MX' ? 'MXN' : m;
 	}
+
 	function subtotal(pedido: Pedido): number | null {
 		if (pedido.precio_unitario == null) return null;
 		return pedido.precio_unitario * pedido.cantidad;
 	}
+
 	function formatMoneda(val: number | null | undefined, moneda: string | null = 'USD') {
 		if (val == null) return 'Sin precio';
 		return new Intl.NumberFormat('es-MX', {
@@ -92,6 +108,7 @@
 			currencyDisplay: 'narrowSymbol'
 		}).format(val);
 	}
+
 	async function editarPedido(grupo: Pedido[]) {
 		StorePedidoEditar.limpiar();
 		StorePedidoNuevo.limpiar();
@@ -108,13 +125,11 @@
 	{@const monedas = new Set(agrupacion.grupo.map((p) => normalizarMoneda(p.moneda)))}
 	{@const monedaMixta = monedas.size > 1}
 	{@const monedaGrupo = [...monedas][0] ?? 'USD'}
-	{@const sinPrecio = seleccionadosGrupo.some((p) => !p.precio_unitario)}
+	{@const sinPrecio = seleccionadosGrupo.some(
+		(p) => p.precio_unitario == null || p.precio_unitario <= 0
+	)}
 	{@const sinRef = seleccionadosGrupo.some((p) => !p.ref)}
-	{@const sinMoneda = seleccionadosGrupo.some((p) => !p.moneda)}
 	{@const totalGrupo = agrupacion.grupo.reduce((acc, p) => acc + (subtotal(p) ?? 0), 0)}
-	{@const otroGrupoSeleccionado = algunSeleccionado
-		? gruposConSeleccion > 1
-		: gruposConSeleccion > 0}
 
 	<div class="pan honey pedido">
 		<button
@@ -146,8 +161,8 @@
 				{/snippet}
 
 				{#snippet contenido()}
-					<span class="ref" class:text-danger={pedido.ref == null}>
-						{pedido.ref}
+					<span class="ref" class:text-danger={!pedido.ref}>
+						{pedido.ref || 'Sin ref'}
 					</span>
 					<span class="precio" class:text-danger={pedido.precio_unitario == null}>
 						{pedido.cantidad}
@@ -177,16 +192,16 @@
 				{#if gruposConSeleccion > 1}
 					<p class="text-danger">Solo se puede cotizar un grupo a la vez.</p>
 				{:else if sinPrecio || sinRef}
-					<button class="alerta-error" type="button" onclick={() => editarPedido(agrupacion.grupo)}>
+					<button
+						class="alerta-error"
+						type="button"
+						onclick={() => editarPedido(agrupacion.grupo)}
+					>
 						<strong>Atención:</strong>
 						<u>Uno o más pedidos seleccionados necesitan más información. Presiona para editar.</u>
 					</button>
 				{:else}
-					<CrearCotizacion
-						tipo="docs_cotizaciones"
-						{oportunidad}
-						required
-					/>
+					<CrearCotizacion tipo="docs_cotizaciones" {oportunidad} required />
 				{/if}
 			{/if}
 		</div>

@@ -13,14 +13,12 @@
 		$props();
 
 	// DATOS DERIVADOS
-	let cotizaciones = $derived(oportunidad.pedidos.filter((p) => p.fase === 3) || []);
+	let cotizaciones = $derived(oportunidad.pedidos?.filter((p) => p.fase === 3) ?? []);
 
 	// ESTADO COMPONENTE
 	let fase = $derived(fasesOportunidad[oportunidad.fase]);
 	let siguienteFase = $derived(fasesOportunidad[oportunidad.fase + 1]);
-
-	let tieneOCC = $derived(!(fase.id_fase == 3 || oportunidad.occ != null));
-	let canSubmit = $derived(tieneOCC);
+	let canSubmit = $derived(fase?.id_fase === 2 ? cotizaciones.length > 0 : true);
 
 	let isOpen = $state(false);
 	let submit = $state(false);
@@ -57,9 +55,14 @@
 				/>
 				<DatePicker />
 			{:else if fase.id_fase == 2}
+				{#if !canSubmit}
+					<p class="alerta-error">
+						No puedes avanzar porque no has hecho cotizacion/es: {cotizaciones.length}
+					</p>
+				{/if}
 				<input type="hidden" name="fecha_analisis" value={new Date().toISOString()} />
 				<input type="hidden" name="fecha_venta" value={new Date().toISOString()} />
-				<input type="number" disabled bind:value={cotizaciones.length} required />
+
 				<FormInput
 					label="Motivo"
 					name="motivo"
@@ -74,19 +77,6 @@
 					type="textarea"
 					required
 				/>
-				cotizaciones: {cotizaciones.length}
-				<!-- <div class="opcional">
-					<h3>Cotizacion(es)</h3>
-					<div class="opciones">
-						{#if oportunidad.cotizaciones.length > 0}
-							{#each oportunidad.cotizaciones as documento}
-								<p>{documento.titulo}</p>
-							{/each}
-						{:else}
-							<p>Subir cotizacion para avanzar fase</p>
-						{/if}
-					</div>
-				</div> -->
 				<DatePicker title="Fecha seguimiento o Expiración" />
 			{:else if fase.id_fase == 3}
 				<FormInput
@@ -183,9 +173,7 @@
 			</button>
 		{:else if submitCancel}
 			<input type="hidden" name="fase" value={0} />
-			<button type="submit" class="honey accion" disabled={isSubmitting || !canSubmit}
-				>Descartar</button
-			>
+			<button type="submit" class="honey accion" disabled={isSubmitting}> Descartar </button>
 		{:else}
 			<button type="button" class="honey accion {editando}" onclick={() => (editando = !editando)}>
 				~Editar
@@ -197,7 +185,7 @@
 </FormActions>
 
 <style>
-	.butter:disabled {
+	.accion:disabled {
 		opacity: 0.6;
 		cursor: not-allowed;
 	}
