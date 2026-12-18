@@ -80,11 +80,13 @@ export const actions: Actions = {
 		const cliente_final = formData.get('cliente_final') as string;
 		const atencion = formData.get('atencion') as string;
 		const pedidosACrear = JSON.parse((formData.get('pedidosACrear') as string) || '[]');
+		const promesa_entrega = formData.get('promesa_entrega') as string;
+		const condiciones_pago = formData.get('condiciones_pago') as string;
+		const forma_embarque = formData.get('forma_embarque') as string;
 		console.log('Subir cotizacion: \n', formData);
 		try {
 			// PEDIDOS A CREAR
 			if (pedidosACrear.length > 0) {
-				console.log('pedidos a crear: ', pedidosACrear);
 				const id_agrupacion = generateId('BMS-P');
 
 				const pedidosParaCrear = pedidosACrear.map((pedido: any) => ({
@@ -94,12 +96,17 @@ export const actions: Actions = {
 					precio_unitario: pedido.precio_unitario ?? 0,
 					id_oportunidad: pedido.id_oportunidad,
 					fase: 3,
+					ref: pedido.ref,
+					promesa_entrega: promesa_entrega,
+					condiciones_pago: condiciones_pago,
+					forma_embarque: forma_embarque,
 					id_agrupacion,
 					cliente_final: cliente_final || '',
 					atencion: atencion || '',
 					id_agente: user.id
 				}));
 
+				console.log('pedidos a crear: ', pedidosParaCrear);
 				const { data: resultCreacion, error: errorCreacion } = await supabase
 					.from('pedidos')
 					.insert(pedidosParaCrear)

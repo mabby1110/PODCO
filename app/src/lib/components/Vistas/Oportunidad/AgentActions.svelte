@@ -64,13 +64,6 @@
 				<input type="hidden" name="fecha_venta" value={new Date().toISOString()} />
 
 				<FormInput
-					label="Motivo"
-					name="motivo"
-					placeholder="Especificar concepto de la oportunidad"
-					type="text"
-					required
-				/>
-				<FormInput
 					label="Análisis"
 					name="analisis"
 					placeholder="Resumen del analisis realizado, justifica la seleccion de producto realizada"

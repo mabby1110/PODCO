@@ -8,10 +8,22 @@
 		precio_unitario: number | null;
 	};
 
+	export type DatoContacto = {
+		type: string;
+		value: string;
+	};
+
+	export type ContactoCliente = {
+		nombre: string;
+		puesto?: string;
+		contactos?: DatoContacto[];
+	};
+
 	export type Cliente = {
 		nombre_comercial?: string | null;
 		razon_social?: string | null;
 		ubicacion?: string | null;
+		contactos?: ContactoCliente[] | null;
 	};
 
 	export type Pedido = Partida & {
@@ -22,6 +34,11 @@
 		moneda?: string | null;
 		catalogo?: { descripcion?: string | null; codigo?: string | null } | null;
 		observaciones?: string | null;
+		atencion?: string | null;
+		forma_embarque?: string | null;
+		promesa_entrega?: string | null;
+		condiciones_pago?: string | number | null;
+		fecha_creacion?: string | Date | null;
 	};
 
 	export type Oportunidad = {
@@ -54,22 +71,54 @@
 		pedidos,
 		nombreGrupo,
 		empresa,
-		contacto,
+		contacto: contactoProp,
 		direccion: direccionProp,
 		folio: folioProp,
 		lugar = 'Guadalajara, Jalisco, México',
 		fecha = formatDateToReadable(new Date()),
-		atencion,
-		tiempoEntrega,
-		formaEmbarque,
-		vigencia,
-		condicionesPago
+		atencion: atencionProp,
+		tiempoEntrega: tiempoEntregaProp,
+		formaEmbarque: formaEmbarqueProp,
+		vigencia: vigenciaProp,
+		condicionesPago: condicionesPagoProp
 	}: Props = $props();
 
 	const partidas = $derived(pedidos ?? oportunidad.pedidos.filter((p) => p.fase == 3));
+	const primeraPartida = $derived(partidas[0]);
 	const cliente = $derived(
 		oportunidad.clientes?.nombre_comercial || oportunidad.clientes?.razon_social || ''
 	);
+	console.log(oportunidad.clientes.contactos);
+	const contacto = $derived(contactoProp ?? cliente);
+	const atencion = $derived(atencionProp ?? primeraPartida?.atencion ?? '');
+	const datosAtencion = $derived.by(() => {
+		if (!atencion || !oportunidad.clientes?.contactos?.length) return '';
+		const encontrado = oportunidad.clientes.contactos.find(
+			(c) => c.nombre?.trim().toLowerCase() === atencion.trim().toLowerCase()
+		);
+		if (!encontrado?.contactos?.length) return '';
+		return encontrado.contactos
+			.map((d) => d.value?.trim())
+			.filter(Boolean)
+			.join(' · ');
+	});
+	const tiempoEntrega = $derived(tiempoEntregaProp ?? primeraPartida?.promesa_entrega ?? '');
+	const formaEmbarque = $derived(formaEmbarqueProp ?? primeraPartida?.forma_embarque ?? '');
+	const condicionesPago = $derived(
+		condicionesPagoProp ??
+			(primeraPartida?.condiciones_pago != null ? String(primeraPartida.condiciones_pago) : '')
+	);
+
+	// Calcula vigencia a +30 días de fecha_creacion (ajusta el 30 si manejas otros días)
+	const vigencia = $derived.by(() => {
+		if (vigenciaProp) return vigenciaProp;
+		const base = primeraPartida?.fecha_creacion
+			? new Date(primeraPartida.fecha_creacion)
+			: new Date();
+		const limite = new Date(base);
+		limite.setDate(limite.getDate() + 30);
+		return formatDateToReadable(limite);
+	});
 	const direccion = $derived(direccionProp ?? oportunidad.clientes?.ubicacion ?? '');
 	const necesidades = $derived(oportunidad.necesidades);
 	const folio = $derived(folioProp ?? oportunidad.id);
@@ -88,7 +137,9 @@
 
 	const partidasNormalizadas = $derived(
 		partidas.map((p) => ({
-			descripcion: String(p.descripcion || p.catalogo?.descripcion || p.observaciones || ''),
+			descripcion: String(
+				p.descripcion || p.catalogo?.descripcion || p.catalogo?.codigo || p.observaciones || ''
+			),
 			cantidad: Number(p.cantidad) || 0,
 			precio_unitario: Number(p.precio_unitario) || 0
 		}))
@@ -110,6 +161,7 @@
 	async function descargarPDF() {
 		if (loading) return;
 		loading = true;
+		const atencionCompuesta = datosAtencion ? `${atencion}\n${datosAtencion}` : atencion;
 		try {
 			const response = await fetch('/api/pdf', {
 				method: 'POST',
@@ -123,7 +175,7 @@
 					necesidades,
 					lugar,
 					fecha,
-					atencion,
+					atencion: atencionCompuesta,
 					referencia,
 					tiempoEntrega,
 					formaEmbarque,
@@ -221,8 +273,13 @@
 								</table>
 
 								<div class="atencion-bloque">
-									<span class="etiqueta">AT´N:</span>
-									<strong>{atencion}</strong>
+									<span class="etiqueta"
+										>AT´N:
+										<strong>{atencion}</strong>
+										{#if datosAtencion}
+											<div class="atencion-contacto">{datosAtencion}</div>
+										{/if}</span
+									>
 								</div>
 							</div>
 						</header>
@@ -237,7 +294,6 @@
 							<section class="info-general">
 								<div class="cliente-info">
 									<p><span class="etiqueta">CLIENTE:</span> <strong>{cliente}</strong></p>
-									<p><span class="etiqueta">CONTACTO:</span> {contacto}</p>
 									<p><span class="etiqueta">DIRECCION:</span> {direccion}</p>
 									<br />
 									<p><span class="etiqueta">REF:</span> <strong>{referencia}</strong></p>

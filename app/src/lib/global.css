@@ -336,6 +336,7 @@ section .section-block {
 	max-height: 80vh;
 }
 .alerta-error {
+	all: unset;
 	color: var(--color-error);
 }
 

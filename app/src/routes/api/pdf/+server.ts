@@ -151,6 +151,8 @@ function buildHeaderTemplate(
 				font-size: 11px;
 				display: flex;
 				gap: 10px;
+			}.atn strong {
+				white-space: pre-line;
 			}
 		</style>
 		<div class="encabezado">
@@ -187,9 +189,7 @@ function buildHeaderTemplate(
 }
 
 function buildFooterTemplate(sellos: string | null): string {
-	const sellosHtml = sellos
-		? `<img src="${sellos}" alt="Sellos BMS" />`
-		: '';
+	const sellosHtml = sellos ? `<img src="${sellos}" alt="Sellos BMS" />` : '';
 
 	return `
 		<style>
@@ -381,7 +381,6 @@ function buildHtmlContent(data: {
 		<section class="info-general">
 			<div class="cliente-info">
 				<p><span class="etiqueta">CLIENTE:</span> <strong>${escapeHtml(data.cliente)}</strong></p>
-				<p><span class="etiqueta">CONTACTO:</span> ${escapeHtml(data.contacto)}</p>
 				<p><span class="etiqueta">DIRECCION:</span> ${escapeHtml(data.direccion)}</p>
 				<br />
 				<p><span class="etiqueta">REF:</span> <strong>${escapeHtml(data.referencia)}</strong></p>
