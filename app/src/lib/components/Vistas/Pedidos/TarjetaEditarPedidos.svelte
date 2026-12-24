@@ -380,20 +380,8 @@
 {/if}
 
 <!-- ACCIONES GLOBALES -->
-{#if StorePedidoEditar.carrito.length == 0 && page.url.pathname != '/pedidos'}
-	<button class="milk accion agregar-producto" onclick={() => goto('/pedidos')}
-		>+Seleccionar Pedido</button
-	>
-	<p class="estado-vacio">No hay pedidos seleccionados</p>
-{/if}
-{#if StorePedidoNuevo.carrito.length == 0 && page.url.pathname != '/catalogo' && pedidosNoEditables.length == 0}
-	<button class="milk accion agregar-producto" onclick={() => goto('/catalogo')}
-		>+{StorePedidoEditar.carrito.length ? 'Agregar a Pedido' : 'Crear Pedido'}</button
-	>
-	<p class="estado-vacio">No hay productos seleccionados</p>
-{/if}
 {#if pedidosNoEditables.length > 0}
-	<p class="estado-vacio">El pedido se edita en la oportunidad</p>
+	<p class="estado-vacio">El pedido no se puede editar</p>
 {/if}
 {#if StorePedidoEditar.carrito.length > 0 || StorePedidoNuevo.carrito.length > 0}
 	<div class="acciones-fijas submit">

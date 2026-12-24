@@ -30,9 +30,6 @@
 	let lista_agrupada = $derived(groupData(lista_filtrada, currentRoute));
 
 	let isGrouped = $derived(StoreModList.get(currentRoute).groupBy !== null);
-	onDestroy(() => {
-		StoreAplicacion.set('modal_editar_pedido', false);
-	});
 </script>
 
 <Vista>

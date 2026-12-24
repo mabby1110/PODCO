@@ -56,9 +56,6 @@
 	$effect(() => {
 		lista = catalogo;
 	});
-	onDestroy(() => {
-		StoreAplicacion.set('modal_editar_pedido', false);
-	});
 </script>
 
 <Vista>

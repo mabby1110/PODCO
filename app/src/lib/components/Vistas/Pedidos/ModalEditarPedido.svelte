@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { StorePedidoEditar } from '$lib/stores/pedidos/StorePedidoEditar.svelte';
-	import { onMount } from 'svelte';
 	import TarjetaPedidoEditar from './TarjetaEditarPedidos.svelte';
 	import TarjetaContextoOportunidad from './TarjetaContextoOportunidad.svelte';
 	import { StoreAplicacion } from '$lib/stores/app/StoreAplicacion.svelte';
-	import { StoreHotkeys } from '$lib/stores/app/StoreHotkeys.svelte';
+	import { goto } from '$app/navigation';
 
 	let isMaximized = $state(false);
 
@@ -133,25 +132,30 @@
 		style={panelStyle}
 	>
 		<div class="header-actions" onmousedown={onMouseDown}>
-			<p class="panel-title">Editar Pedido</p>
-			<button
-				class="jelly accion"
-				type="button"
-				onclick={(e) => {
-					e.stopPropagation();
-					isMaximized = !isMaximized;
-				}}
-			>
-				<img src="/max-win.svg" alt="max-win" />
-			</button>
-			<button class="jelly" type="button" onclick={resetPosition}>◥</button>
-			<button
-				class="jelly rojo"
-				type="button"
-				onclick={() => StoreAplicacion.set('modal_editar_pedido', false)}
-			>
-				✕
-			</button>
+			<div class="custom">
+				<button class="link" onclick={()=>goto('/pedidos')}>Pedidos</button>
+				<button class="link" onclick={()=>goto('/catalogo')}>Catálogo</button>
+			</div>
+			<div class="default">
+				<button
+					class="jelly accion"
+					type="button"
+					onclick={(e) => {
+						e.stopPropagation();
+						isMaximized = !isMaximized;
+					}}
+				>
+					<img src="/max-win.svg" alt="max-win" />
+				</button>
+				<button class="jelly" type="button" onclick={resetPosition}>◥</button>
+				<button
+					class="jelly rojo"
+					type="button"
+					onclick={() => StoreAplicacion.set('modal_editar_pedido', false)}
+				>
+					✕
+				</button>
+			</div>
 		</div>
 
 		<div class="contenido">
@@ -189,15 +193,22 @@
 		width: 100%;
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
+		align-items: flex-start;
 		flex-flow: row;
-		gap: var(--y);
-		cursor: grab;
-		user-select: none;
+		gap: var(--a);
 		padding: var(--a) var(--a) 4px;
 	}
-	.panel-title {
+
+	.header-actions .custom {
 		flex-grow: 1;
+		display: flex;
+		gap: var(--a);
+		align-self: center;
+	}
+
+	.header-actions .default {
+		display: flex;
+		gap: var(--a);
 	}
 	.contenido {
 		position: relative;

@@ -15,6 +15,8 @@
 	import { notificacionesStore } from '$lib/stores/api/sam/notificaciones.svelte';
 	import { supabase } from '$lib/supabase.js';
 	import { sonido } from '$lib/stores/api/sam/sonido.svelte.js';
+	import { page } from '$app/state';
+	import { StoreAplicacion } from '$lib/stores/app/StoreAplicacion.svelte.js';
 
 	let { data, children } = $props();
 
@@ -76,6 +78,7 @@
 	});
 	onNavigate((navigation) => {
 		if (!document.startViewTransition) return;
+		console.log(page.url.pathname);
 
 		return new Promise((resolve) => {
 			document.startViewTransition(async () => {
@@ -87,6 +90,12 @@
 
 	$effect(() => {
 		profile.set(data.profile);
+	});
+
+	$effect(() => {
+		if (page.url.pathname != '/catalogo' && page.url.pathname != '/pedidos') {
+			StoreAplicacion.set('modal_editar_pedido', false);
+		}
 	});
 </script>
 
