@@ -16,9 +16,8 @@ export const actions: Actions = {
 		let resultActualizacion: any[] = [];
 
 		// PEDIDOS A ACTUALIZAR
+		console.log('pedidos a actualizar: ', pedidosAActualizar);
 		if (pedidosAActualizar.length > 0) {
-			console.log('pedidos a actualizar: ', pedidosAActualizar);
-
 			const pedidosParaActualizar = pedidosAActualizar.map((pedido: any) => ({
 				id: pedido.id,
 				cantidad: pedido.cantidad,
@@ -42,8 +41,6 @@ export const actions: Actions = {
 				if (error) {
 					throw new Error(error.message);
 				}
-
-				return data;
 			});
 
 			try {
@@ -54,6 +51,7 @@ export const actions: Actions = {
 		}
 
 		// PEDIDOS A CREAR
+		console.log('pedidos a crear: ', pedidosACrear);
 		if (pedidosACrear.length > 0) {
 			const pedidosParaCrear = pedidosACrear.map((pedido: any) => ({
 				id_producto: pedido.producto.id,
@@ -66,7 +64,6 @@ export const actions: Actions = {
 				id_agente: user.id
 			}));
 
-			console.log('pedidos a crear: ', pedidosParaCrear);
 			const { data: resultCreacion, error: errorCreacion } = await supabase
 				.from('pedidos')
 				.insert(pedidosParaCrear)

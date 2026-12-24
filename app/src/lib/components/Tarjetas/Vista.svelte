@@ -27,10 +27,6 @@
 	onMount(() => {
 		mounted = true;
 	});
-
-	let autolayout = $derived(
-		!StoreAplicacion.value.controles && !StoreAplicacion.value.modal_editar_pedido
-	);
 </script>
 
 <div class="portada">
@@ -44,7 +40,6 @@
 <div
 	class="vista"
 	class:grid
-	class:autolayout
 	class:fullscreen
 	use:arrowScroll={{ step: 40, enabled: true }}
 >
@@ -115,6 +110,18 @@
 		height: 100%;
 		overflow-y: auto;
 		scroll-snap-align: start;
+		flex-wrap: wrap;
+		padding: var(--b);
+		align-items: baseline;
+		gap: var(--a);
+	}
+	.estadisticas {
+		width: 100%;
+		display: flex;
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		gap: var(--a);
+		padding: var(--b);
 	}
 	.controles {
 		position: fixed;
@@ -130,7 +137,6 @@
 	.contenido {
 		width: 100%;
 		height: fit-content;
-		max-width: max(60vw, var(--i));
 		display: flex;
 		flex-direction: column;
 		gap: var(--a);
@@ -144,8 +150,5 @@
 	.vista.fullscreen {
 		max-width: 100%;
 		padding: 0;
-	}
-	.vista.autolayout > :global(*) {
-		max-width: 100%;
 	}
 </style>

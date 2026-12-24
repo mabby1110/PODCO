@@ -162,28 +162,13 @@
 						{estaExpandido ? 'Ver menos' : `Ver más (${restantes})`}
 					</button>
 				{/if}
-				<div class="total">
-					<h1>
-						<b>{formatMoneda(grupo.totalGrupo)}</b>
-					</h1>
-				</div>
+				<button class="total link" onclick={() => editarPedidoCompleto(grupo.pedidos)}>
+					<h2>
+						{formatMoneda(grupo.totalGrupo)}
+					</h2>
+				</button>
 			</div>
 		</div>
-
-		{#if !disable}
-			<div class="acciones-lista">
-				<div class="acciones-fijas">
-					<button
-						class="butter"
-						type="button"
-						disabled={actualizando}
-						onclick={() => editarPedidoCompleto(grupo.pedidos)}
-					>
-						Seleccionar
-					</button>
-				</div>
-			</div>
-		{/if}
 	</div>
 {/each}
 
@@ -198,7 +183,6 @@
 	.lista {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
 	}
 	.meta-lista {
 		display: flex;

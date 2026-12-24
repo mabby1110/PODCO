@@ -34,10 +34,9 @@
 	// ESTADOS
 	let actualizando = $state(false);
 
-	// CONDICIONES PARA EDITAR
+	/* CONDICIONES PARA EDITAR */
 	// recuento agrupaciones
 	let recuentoAgrupaciones = $derived(obtenerUnicos(pedidos, 'id_agrupacion'));
-	let recuentoOportunidades = $derived(obtenerUnicos(pedidos, 'id_oportunidad'));
 	// no se combina tipo de moneda
 	let invalidoPorMoneda = $derived(
 		pedidos.some((p) => p.moneda == 'USD') && pedidos.some((p) => p.moneda == 'MXN')
@@ -46,7 +45,8 @@
 	let pedidosNoEditables = $derived(pedidos.filter((p) => Number(p.fase) > 2));
 	let puedeEditar = $derived(pedidosNoEditables.length == 0);
 
-	// ACCIONES
+	/* ACCIONES */
+
 	async function limpiarCarritoCompleto() {
 		StorePedidoEditar.limpiar();
 		StorePedidoNuevo.limpiar();
@@ -97,12 +97,13 @@
 		} else {
 			// hay pedidos seleccionados para actualizar
 			try {
+				/* CONDICIONES */
+				// si un pedido ya tiene una op relacionada arroja un warning para evitar reescribir
 				const tieneOportunidadRelacionada = pedidos.some(
 					(pedido) =>
 						pedido.id_oportunidad !== null &&
 						pedido.id_oportunidad !== StoreContextoRelacion.id_oportunidad
 				);
-
 				if (tieneOportunidadRelacionada) {
 					const confirmar = window.confirm(
 						'Uno o más pedidos tienen una oportunidad relacionada. ¿Estás seguro de que deseas continuar? Esto podría eliminar las relaciones con oportunidades.'
@@ -112,26 +113,24 @@
 						return;
 					}
 				}
+				// si todos los pedidos son borrador
+				const esBorrador = pedidos.some((p) => p.fase == 1);
 
+				/* PREPARACION DE LOS DATOS */
 				const formData = new FormData();
-				let accion = '';
-				// es borrador, se puede editar pero si hay una oportunidad a relacionar entonces crea potencial
-				const esBorrador = pedidos.some(
-					(p) => p.fase == 1 && p.id_oportunidad !== StoreContextoRelacion.id_oportunidad
-				);
-				if (esBorrador && StoreContextoRelacion.id_oportunidad && recuentoAgrupaciones.length == 1) {
-					accion = '/documentos?/crearPotencial';
-					formData.append('idOportunidad', StoreContextoRelacion.id_oportunidad);
-					formData.append('pedidosACrear', JSON.stringify(pedidos));
-				} else {
-					formData.append('pedidosAActualizar', JSON.stringify(pedidos));
-					accion = '/pedidos?/actualizarPedido';
-				}
+				let accion = '/pedidos?/actualizarPedido';
+
+				formData.append('pedidosAActualizar', JSON.stringify(pedidos));
 				if (StoreContextoRelacion.id_oportunidad) {
 					formData.append('idOportunidad', StoreContextoRelacion.id_oportunidad);
+					if (esBorrador && StorePedidoNuevo.carrito.length == 0) {
+						// se crea clon para relacionar a op
+						accion = '/documentos?/crearPotencial';
+					}
 				}
-				if (!invalidoPorMoneda) {
-					formData.append('moneda', moneda);
+				if (StorePedidoNuevo.carrito.length > 0) {
+					// hay productos para agregar al grupo actual
+					formData.append('pedidosACrear', JSON.stringify(productos));
 				}
 
 				const response = await fetch(accion, {
@@ -339,46 +338,6 @@
 				</select>
 			{/if}
 		</div>
-		<div class="acciones-fijas">
-			<button
-				class="butter accion"
-				type="button"
-				aria-label="Limpiar"
-				title="Limpiar"
-				onclick={limpiarCarritoCompleto}
-			>
-				<img src="/clean.svg" alt="Limpiar carrito" />
-			</button>
-			{#if puedeEditar}
-				{#if StorePedidoEditar.carrito.length > 0 && StorePedidoNuevo.carrito.length == 0}
-					<button
-						class="butter accion rojo"
-						onclick={eliminarRelacion}
-						aria-label="Eliminar relación"
-						title="Eliminar relación"
-					>
-						<img src="/eliminar-relacion.svg" alt="Elimininar relacion" />
-					</button>
-					<button
-						class="butter accion"
-						onclick={agruparPedidos}
-						aria-label="Agrupar"
-						title="Agrupar"
-					>
-						<img src="/merge.svg" alt="Agrupar" />
-					</button>
-					<button
-						class="butter accion rojo"
-						type="button"
-						aria-label="Eliminar"
-						title="Eliminar"
-						onclick={eliminarPedido}
-					>
-						<img src="/remove.svg" alt="Eliminar carrito" />
-					</button>
-				{/if}
-			{/if}
-		</div>
 	</div>
 {/if}
 
@@ -439,6 +398,39 @@
 {#if StorePedidoEditar.carrito.length > 0 || StorePedidoNuevo.carrito.length > 0}
 	<div class="acciones-fijas submit">
 		<button
+			class="butter accion"
+			type="button"
+			aria-label="Limpiar"
+			title="Limpiar"
+			onclick={limpiarCarritoCompleto}
+		>
+			<img src="/clean.svg" alt="Limpiar carrito" />
+		</button>
+		{#if puedeEditar}
+			{#if StorePedidoEditar.carrito.length > 0 && StorePedidoNuevo.carrito.length == 0}
+				<button
+					class="butter accion rojo"
+					onclick={eliminarRelacion}
+					aria-label="Eliminar relación"
+					title="Eliminar relación"
+				>
+					<img src="/eliminar-relacion.svg" alt="Elimininar relacion" />
+				</button>
+				<button class="butter accion" onclick={agruparPedidos} aria-label="Agrupar" title="Agrupar">
+					<img src="/merge.svg" alt="Agrupar" />
+				</button>
+				<button
+					class="butter accion rojo"
+					type="button"
+					aria-label="Eliminar"
+					title="Eliminar"
+					onclick={eliminarPedido}
+				>
+					<img src="/remove.svg" alt="Eliminar carrito" />
+				</button>
+			{/if}
+		{/if}
+		<button
 			class="butter"
 			onclick={actualizarPedido}
 			disabled={actualizando || !puedeEditar || invalidoPorMoneda}
@@ -476,30 +468,24 @@
 		display: flex;
 		justify-content: flex-end;
 	}
-	.contador {
-		display: flex;
-		gap: var(--a);
-		align-items: baseline;
-	}
 	.agregar-producto {
 		border: 1px dashed var(--color-secondary);
 		background-color: transparent;
 		align-self: center;
 	}
+
 	/* inputs */
 	.input-moneda {
 		position: relative;
 		display: flex;
 		align-items: center;
 	}
-
 	.input-moneda .simbolo {
 		position: absolute;
 		left: 10px;
 		pointer-events: none;
 		z-index: 1;
 	}
-
 	.input-moneda input {
 		padding-left: 24px;
 		width: 100%;
@@ -507,6 +493,7 @@
 	.submit {
 		margin-top: var(--b);
 	}
+
 	/* Acciones inferiores */
 	.resumen-grupo {
 		display: flex;

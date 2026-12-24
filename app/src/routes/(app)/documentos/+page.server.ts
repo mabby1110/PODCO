@@ -1,3 +1,4 @@
+import { obtenerInvolucrados, registrarEventoSAM } from '$lib/server/sam';
 import { procesarDocumentos } from '$lib/server/supabase/util';
 import { fail, type Actions } from '@sveltejs/kit';
 import crypto from 'crypto';
@@ -7,7 +8,7 @@ function generateId(prefix = 'BMS') {
 	return `${prefix}-${date}-${hash}`;
 }
 export const actions: Actions = {
-	subirAdjunto: async ({ request, locals: { supabase } }) => {
+	subirAdjunto: async ({ request, locals: { user, supabase } }) => {
 		const formData = await request.formData();
 		const tipo = formData.get('tipo') as string;
 
@@ -32,8 +33,6 @@ export const actions: Actions = {
 	},
 	crearPotencial: async ({ request, locals: { supabase, user } }) => {
 		const formData = await request.formData();
-		const cliente_final = formData.get('cliente_final') as string;
-		const atencion = formData.get('atencion') as string;
 		const pedidosACrear = JSON.parse((formData.get('pedidosACrear') as string) || '[]');
 		const idOportunidad = formData.get('idOportunidad') as string;
 		console.log('Crear Potencial: \n', formData);
@@ -53,12 +52,10 @@ export const actions: Actions = {
 					id_oportunidad: idOportunidad,
 					fase: 2,
 					id_agrupacion,
-					cliente_final: cliente_final || '',
-					atencion: atencion || '',
 					id_agente: user.id
 				}));
 
-				const { data: resultCreacion, error: errorCreacion } = await supabase
+				const { data: result, error: errorCreacion } = await supabase
 					.from('pedidos')
 					.insert(pedidosParaCrear)
 					.select();
@@ -67,8 +64,21 @@ export const actions: Actions = {
 					console.log(errorCreacion);
 					return fail(500, { error: errorCreacion.message });
 				}
-			}
 
+				await Promise.all(
+					result.map((pedido) =>
+						registrarEventoSAM(supabase, {
+							idAgente: user.id,
+							idAutorObjeto: pedido.id_agente,
+							tipoObjeto: 'pedidos',
+							idObjeto: pedido.id,
+							accion: 'create',
+							cambios: pedido,
+							destinatarios: obtenerInvolucrados(pedido)
+						})
+					)
+				);
+			}
 			return { success: true };
 		} catch (error) {
 			console.error('Error en acción subirAdjunto:', error);
@@ -107,7 +117,7 @@ export const actions: Actions = {
 				}));
 
 				console.log('pedidos a crear: ', pedidosParaCrear);
-				const { data: resultCreacion, error: errorCreacion } = await supabase
+				const { data: result, error: errorCreacion } = await supabase
 					.from('pedidos')
 					.insert(pedidosParaCrear)
 					.select();
@@ -116,6 +126,20 @@ export const actions: Actions = {
 					console.log(errorCreacion);
 					return fail(500, { error: errorCreacion.message });
 				}
+
+				await Promise.all(
+					result.map((pedido) =>
+						registrarEventoSAM(supabase, {
+							idAgente: user.id,
+							idAutorObjeto: pedido.id_agente,
+							tipoObjeto: 'oportunidades',
+							idObjeto: pedido.id_oportunidad,
+							accion: 'create',
+							cambios: pedido,
+							destinatarios: obtenerInvolucrados(pedido)
+						})
+					)
+				);
 			}
 
 			return { success: true };

@@ -237,12 +237,11 @@ button img {
 	max-width: 96vw;
 	margin-inline: auto;
 	height: fit-content;
-	max-height: 40%;
+	max-height: 80%;
 	min-height: var(--g);
 	display: flex;
 	gap: var(--a);
 	flex-direction: column;
-	z-index: 9999;
 }
 
 /* FORMULARIOS */
