@@ -78,8 +78,6 @@
 	});
 	onNavigate((navigation) => {
 		if (!document.startViewTransition) return;
-		console.log(page.url.pathname);
-
 		return new Promise((resolve) => {
 			document.startViewTransition(async () => {
 				resolve();

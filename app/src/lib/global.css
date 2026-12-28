@@ -242,6 +242,7 @@ button img {
 	display: flex;
 	gap: var(--a);
 	flex-direction: column;
+	z-index: 9999;
 }
 
 /* FORMULARIOS */

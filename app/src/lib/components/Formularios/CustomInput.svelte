@@ -46,7 +46,7 @@
 
 				<button
 					type="submit"
-					class="butter matcha"
+					class="butter"
 					disabled={isSubmitting}
 					style:opacity={isSubmitting ? 0.5 : 1}
 					style:cursor={isSubmitting ? 'not-allowed' : 'pointer'}

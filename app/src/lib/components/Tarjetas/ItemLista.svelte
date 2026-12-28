@@ -7,10 +7,7 @@
 		contenido,
 		meta,
 		acciones,
-		href = '/',
-		style = '',
-		ocultarAcciones,
-		onclick
+		style = ''
 	}: {
 		titulo: Snippet;
 		contenido?: Snippet;
@@ -25,7 +22,7 @@
 
 <div class="contenedor-item">
 	{#if acciones}
-		<div class="meta-acciones">
+		<div class="acciones">
 			{@render acciones()}
 		</div>
 	{/if}
@@ -51,57 +48,16 @@
 </div>
 
 <style>
-	.contenedor-item {
+	.titulo {
 		display: flex;
 		gap: var(--a);
-		align-items: baseline;
 	}
-	.meta-acciones {
+	.acciones {
 		display: flex;
-		flex-direction: column;
-		justify-content: baseline;
-		gap: var(--y);
-	}
-	.item {
-		flex-grow: 1;
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(var(--h), 1fr));
-		gap: var(--y);
-	}
-	.item > :last-child {
-		grid-column: span 2;
-	}
-	.meta {
-		width: 100%;
+		justify-content: space-between;
 	}
 	.contenido {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(var(--f), 1fr));
-		grid-auto-flow: dense;
-		gap: var(--y);
-	}
-	/* Evita que inputs o textos largos fuercen la columna más allá de 1fr */
-	.contenido > :global(*) {
-		min-width: 0;
+		display: flex;
 	}
 
-	/* 1. Primer hijo: de inicio a fin de la fila */
-	.contenido > :global(:first-child) {
-		grid-column: 1 / -1;
-	}
-
-	/* 2. Resto según su clase */
-	.contenido > :global(.span-2) {
-		grid-column: span 2;
-	}
-
-	.contenido > :global(.span-3) {
-		grid-column: span 3;
-	}
-
-	.contenido > :global(:last-child) {
-		grid-column: -2 / -1;
-		text-align: end;
-		align-self: center;
-	}
 </style>

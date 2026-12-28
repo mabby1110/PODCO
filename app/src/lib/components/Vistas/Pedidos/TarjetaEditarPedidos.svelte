@@ -270,6 +270,9 @@
 					>
 						✕ {fasesPedido[pedido.fase]?.actual}
 					</button>
+					<div class="resumen-pedido">
+						<b class="subtotal">${pedido.precio_unitario * pedido.cantidad}</b>
+					</div>
 				{/snippet}
 				{#snippet meta()}
 					{#if pedido.id_oportunidad && recuentoAgrupaciones.length != 1}
@@ -281,9 +284,9 @@
 				{/snippet}
 				{#snippet titulo()}
 					<strong class="codigo">{pedido.catalogo?.codigo || 'Sin código'}</strong>
+					<span>{pedido.catalogo.descripcion}</span>
 				{/snippet}
 				{#snippet contenido()}
-					<span>{pedido.catalogo.descripcion}</span>
 					{#if pedido.fase <= 2}
 						<input
 							type="number"
@@ -313,16 +316,6 @@
 							name="ref"
 							placeholder="De donde se obtiene precio"
 						/>
-						<div class="resumen-pedido">
-							<b class="subtotal">${pedido.precio_unitario * pedido.cantidad}</b>
-						</div>
-					{:else}
-						<span class="precio" class:text-danger={pedido.precio_unitario == null}>
-							{pedido.cantidad}x{formatMoneda(pedido.precio_unitario, pedido.moneda)}</span
-						>
-						<b class="subtotal">
-							{formatMoneda((pedido.precio_unitario || 0) * (pedido.cantidad || 0), pedido.moneda)}
-						</b>
 					{/if}
 				{/snippet}
 			</ItemLista>
@@ -455,11 +448,6 @@
 	.total {
 		display: flex;
 		justify-content: flex-end;
-	}
-	.agregar-producto {
-		border: 1px dashed var(--color-secondary);
-		background-color: transparent;
-		align-self: center;
 	}
 
 	/* inputs */
