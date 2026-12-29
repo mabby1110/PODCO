@@ -174,8 +174,8 @@
 	.resize-handle {
 		position: absolute;
 		bottom: 0;
-		width: 40px;
-		height: 40px;
+		width: var(--a);
+		height: var(--a);
 		z-index: 100;
 		cursor: sw-resize;
 		user-select: none;

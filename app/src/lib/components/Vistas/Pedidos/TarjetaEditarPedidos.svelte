@@ -35,8 +35,10 @@
 	let actualizando = $state(false);
 
 	/* CONDICIONES PARA EDITAR */
+
 	// recuento agrupaciones
 	let recuentoAgrupaciones = $derived(obtenerUnicos(pedidos, 'id_agrupacion'));
+	let recuentoOportunidades = $derived(obtenerUnicos(pedidos, 'id_oportunidad'));
 	// no se combina tipo de moneda
 	let invalidoPorMoneda = $derived(
 		pedidos.some((p) => p.moneda == 'USD') && pedidos.some((p) => p.moneda == 'MXN')
@@ -255,6 +257,49 @@
 	}
 </script>
 
+<!-- Mensajes -->
+{#if pedidosNoEditables.length > 0}
+	<p class="estado-vacio">El pedido no se puede editar</p>
+{/if}
+
+<!-- pedidos nuevos -->
+{#if StorePedidoNuevo.carrito.length > 0}
+	<div class="contenedor-grupo milk">
+		<div class="encabezado">
+			<button
+				class="butter jelly rojo"
+				type="button"
+				aria-label="Limpiar"
+				title="Limpiar"
+				onclick={StorePedidoNuevo.limpiar}
+			>
+				✕
+			</button>
+			<h4 class="titulo">
+				{recuentoAgrupaciones.length == 0 ? 'Crear pedido' : 'Agregar a Pedido'}
+			</h4>
+			<div class="acciones"></div>
+		</div>
+		{#each productos as producto}
+			<ItemLista>
+				{#snippet titulo()}
+					<span>{producto.producto.codigo}</span>
+				{/snippet}
+
+				{#snippet contenido()}
+					<span>{producto.producto.descripcion}</span>
+					<input
+						type="number"
+						class="cantidad"
+						value={producto.cantidad}
+						onchange={(e) => StorePedidoNuevo.pop(producto.id, Number(e.target.value))}
+					/>
+				{/snippet}
+			</ItemLista>
+		{/each}
+	</div>
+{/if}
+
 <!-- pedidos a editar -->
 {#if StorePedidoEditar.carrito.length > 0}
 	<div class="contenedor-grupo">
@@ -320,106 +365,76 @@
 				{/snippet}
 			</ItemLista>
 		{/each}
-		<div class="resumen-grupo">
-			{#if invalidoPorMoneda}
-				<p>no se pueden mezclar USD con MX</p>
-			{:else}
-				<h1 class="total"><b>{formatMoneda(total)}</b></h1>
-				<select class="input-s" title="Moneda" bind:value={moneda}>
-					<option value="USD">USD</option>
-					<option value="MXN">MXN</option>
-				</select>
-			{/if}
-		</div>
 	</div>
-{/if}
-
-<!-- pedidos nuevos -->
-{#if StorePedidoNuevo.carrito.length > 0}
-	<div class="contenedor-grupo milk">
-		<div class="encabezado">
-			<button
-				class="butter jelly rojo"
-				type="button"
-				aria-label="Limpiar"
-				title="Limpiar"
-				onclick={StorePedidoNuevo.limpiar}
-			>
-				✕
-			</button>
-			<h4 class="titulo">
-				{recuentoAgrupaciones.length == 0 ? 'Crear pedido' : 'Agregar a Pedido'}
-			</h4>
-			<div class="acciones"></div>
-		</div>
-		{#each productos as producto}
-			<ItemLista>
-				{#snippet titulo()}
-					<span>{producto.producto.codigo}</span>
-				{/snippet}
-
-				{#snippet contenido()}
-					<span>{producto.producto.descripcion}</span>
-					<input
-						type="number"
-						class="cantidad"
-						value={producto.cantidad}
-						onchange={(e) => StorePedidoNuevo.pop(producto.id, Number(e.target.value))}
-					/>
-				{/snippet}
-			</ItemLista>
-		{/each}
+	<div class="resumen-grupo">
+		{#if invalidoPorMoneda}
+			<p>no se pueden mezclar USD con MX</p>
+		{:else}
+			<select class="input-s" title="Moneda" bind:value={moneda}>
+				<option value="USD">USD</option>
+				<option value="MXN">MXN</option>
+			</select>
+			<h1 class="total"><b>{formatMoneda(total)}</b></h1>
+		{/if}
 	</div>
 {/if}
 
 <!-- ACCIONES GLOBALES -->
-{#if pedidosNoEditables.length > 0}
-	<p class="estado-vacio">El pedido no se puede editar</p>
-{/if}
-{#if StorePedidoEditar.carrito.length > 0 || StorePedidoNuevo.carrito.length > 0}
-	<div class="acciones-fijas submit">
-		<button
-			class="butter accion"
-			type="button"
-			aria-label="Limpiar"
-			title="Limpiar"
-			onclick={limpiarCarritoCompleto}
-		>
-			<img src="/clean.svg" alt="Limpiar carrito" />
-		</button>
+<div class="contenedor-acciones">
+	{#if StorePedidoEditar.carrito.length > 0 || StorePedidoNuevo.carrito.length > 0}
 		{#if puedeEditar}
-			{#if StorePedidoEditar.carrito.length > 0 && StorePedidoNuevo.carrito.length == 0}
+			<div class="edicion">
 				<button
-					class="butter accion rojo"
-					onclick={eliminarRelacion}
-					aria-label="Eliminar relación"
-					title="Eliminar relación"
-				>
-					<img src="/eliminar-relacion.svg" alt="Elimininar relacion" />
-				</button>
-				<button class="butter accion" onclick={agruparPedidos} aria-label="Agrupar" title="Agrupar">
-					<img src="/merge.svg" alt="Agrupar" />
-				</button>
-				<button
-					class="butter accion rojo"
+					class="butter accion"
 					type="button"
-					aria-label="Eliminar"
-					title="Eliminar"
-					onclick={eliminarPedido}
+					aria-label="Limpiar"
+					title="Limpiar"
+					onclick={limpiarCarritoCompleto}
 				>
-					<img src="/remove.svg" alt="Eliminar carrito" />
+					<img src="/clean.svg" alt="Limpiar carrito" />
 				</button>
-			{/if}
+				{#if StorePedidoEditar.carrito.length > 0 && StorePedidoNuevo.carrito.length == 0}
+					{#if recuentoOportunidades.length > 0}
+						<button
+							class="butter accion rojo"
+							onclick={eliminarRelacion}
+							aria-label="Eliminar relación"
+							title="Eliminar relación"
+						>
+							<img src="/eliminar-relacion.svg" alt="Elimininar relacion" />
+						</button>
+					{/if}
+					{#if recuentoAgrupaciones.length > 1}
+						<button
+							class="butter accion"
+							onclick={agruparPedidos}
+							aria-label="Agrupar"
+							title="Agrupar"
+						>
+							<img src="/merge.svg" alt="Agrupar" />
+						</button>
+					{/if}
+					<button
+						class="butter accion rojo"
+						type="button"
+						aria-label="Eliminar"
+						title="Eliminar"
+						onclick={eliminarPedido}
+					>
+						<img src="/remove.svg" alt="Eliminar carrito" />
+					</button>
+				{/if}
+			</div>
+			<button
+				class="butter submit"
+				onclick={actualizarPedido}
+				disabled={actualizando || !puedeEditar || invalidoPorMoneda}
+			>
+				{actualizando ? 'Actualizando...' : 'Guardar Cambios'}
+			</button>
 		{/if}
-		<button
-			class="butter"
-			onclick={actualizarPedido}
-			disabled={actualizando || !puedeEditar || invalidoPorMoneda}
-		>
-			{actualizando ? 'Actualizando...' : 'Guardar Cambios'}
-		</button>
-	</div>
-{/if}
+	{/if}
+</div>
 
 <style>
 	.encabezado {
@@ -466,25 +481,27 @@
 		padding-left: 24px;
 		width: 100%;
 	}
-	.submit {
-		margin-top: var(--b);
-	}
 
 	/* Acciones inferiores */
-	.resumen-grupo {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: flex-end;
-		align-items: center;
-		gap: var(--a);
-		margin: var(--b) 0;
-	}
-	.acciones-fijas {
+	.contenedor-acciones {
 		position: sticky;
 		bottom: var(--a);
 		display: flex;
-		align-self: flex-end;
-		gap: var(--y);
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0 var(--a);
+	}
+	.contenedor-acciones .edicion {
+		display: flex;
+	}
+	.resumen-grupo {
+		flex-grow: 1;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: var(--a);
+		margin: var(--b) 0;
 	}
 	.estado-vacio {
 		text-align: center;
