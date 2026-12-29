@@ -60,7 +60,7 @@ export const actions: Actions = {
 				cantidad: pedido.cantidad,
 				moneda: pedido.moneda ?? 'USD',
 				precio_unitario: pedido.precio_unitario ?? 0,
-				id_agrupacion: pedidosAActualizar[0]?.id_agrupacion??id_agrupacion,
+				id_agrupacion: pedidosAActualizar[0]?.id_agrupacion ?? id_agrupacion,
 				id_oportunidad: idOportunidad,
 				fase: idOportunidad ? 2 : 1,
 				id_agente: user.id,
@@ -170,90 +170,47 @@ export const actions: Actions = {
 
 		return { success: true, result };
 	},
-	descartar: async ({ request, locals: { supabase, user } }) => {
-		if (!user) {
-			return fail(401, {
-				error: 'No autorizado'
-			});
-		}
-
+	descartar: async ({ request, locals: { supabase } }) => {
 		const formData = await request.formData();
-		const pedidosRaw = formData.get('pedidosAActualizar');
 
-		if (typeof pedidosRaw !== 'string' || !pedidosRaw.trim()) {
-			return fail(400, {
-				error: 'No se recibieron pedidos para descartar'
-			});
-		}
+		// Acepta pedidosAEliminar (como envía tu cliente actual) o pedidosAActualizar
+		const raw =
+			(formData.get('pedidosAEliminar') as string) ??
+			(formData.get('pedidosAActualizar') as string) ??
+			'[]';
 
-		let pedidosAActualizar: unknown;
-
+		let lista: unknown;
 		try {
-			pedidosAActualizar = JSON.parse(pedidosRaw);
+			lista = JSON.parse(raw);
 		} catch {
-			return fail(400, {
-				error: 'Los pedidos enviados no tienen un formato válido'
-			});
+			return fail(400, { error: 'Formato JSON inválido en la lista de pedidos' });
 		}
 
-		if (!Array.isArray(pedidosAActualizar)) {
-			return fail(400, {
-				error: 'La lista de pedidos no es válida'
-			});
+		if (!Array.isArray(lista) || lista.length === 0) {
+			return fail(400, { error: 'No hay pedidos para descartar' });
 		}
 
-		const ids = [
-			...new Set(
-				pedidosAActualizar
-					.map((pedido: any) => pedido?.id)
-					.filter((id): id is string => typeof id === 'string' && id.length > 0)
-			)
-		];
+		const ids = lista
+			.map((item) => (typeof item === 'string' || typeof item === 'number' ? item : item?.id))
+			.filter((id): id is string | number => id !== undefined && id !== null && id !== '');
 
 		if (ids.length === 0) {
-			return fail(400, {
-				error: 'No se recibieron IDs de pedidos válidos'
-			});
+			return fail(400, { error: 'No se encontraron IDs válidos para descartar' });
 		}
 
-		console.log('Pedidos a descartar:', ids);
-
-		/*
-		 * Actualización masiva.
-		 *
-		 * En lugar de hacer un UPDATE por cada pedido con Promise.all,
-		 * Supabase ejecuta una sola operación sobre todos los IDs.
-		 */
 		const { data, error } = await supabase
 			.from('pedidos')
-			.update({
-				fase: 0
-			})
+			.update({ fase: 0 })
 			.in('id', ids)
-			.select('id, fase');
+			.select('id');
 
 		if (error) {
-			console.error('Error al descartar pedidos:', error);
-
-			return fail(500, {
-				error: error.message
-			});
-		}
-
-		/*
-		 * Verificamos que Supabase realmente haya actualizado
-		 * todos los pedidos solicitados.
-		 */
-		if (!data || data.length !== ids.length) {
-			return fail(409, {
-				error:
-					'No fue posible descartar todos los pedidos seleccionados. Algunos pedidos no existen o no pueden actualizarse.'
-			});
+			return fail(500, { error: error.message });
 		}
 
 		return {
 			success: true,
-			actualizados: data
+			descartados: data?.length ?? 0
 		};
 	},
 	eliminarRelacion: async ({ request, locals: { supabase } }) => {

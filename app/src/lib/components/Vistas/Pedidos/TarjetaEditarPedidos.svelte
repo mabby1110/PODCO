@@ -241,26 +241,34 @@
 		}
 	}
 	async function eliminarPedido() {
-		const confirmar = window.confirm(
-			'¿Estás seguro de que deseas continuar? Esto va a eliminar definitivamente'
-		);
+		const pedidosNoBorrables = pedidos.some((p) => p.fase > 2);
+		const mensaje = pedidosNoBorrables
+			? '¿Estás seguro de que deseas continuar? Los pedidos activos se marcarán como descartados (fase 0).'
+			: '¿Estás seguro de que deseas continuar? Esto va a eliminar definitivamente.';
+
+		const confirmar = window.confirm(mensaje);
 		if (!confirmar) return;
 
 		try {
 			const formData = new FormData();
-			formData.append('pedidosAEliminar', JSON.stringify(pedidos));
+			let accion = '/pedidos?/eliminarLista';
 
-			const response = await fetch('/pedidos?/eliminarLista', { method: 'POST', body: formData });
-			const result = await response.json();
-
-			if (!response.ok || result?.type === 'failure') {
-				throw new Error(result?.data?.error || result?.error || 'Error al eliminar el pedido');
+			if (pedidosNoBorrables) {
+				accion = '/pedidos?/descartar';
+				// Si solo quieres descartar los que no son borrador, filtra aquí:
+				// const objetivos = pedidos.filter((p) => p.fase > 1);
+				formData.append('pedidosAActualizar', JSON.stringify(pedidos));
+			} else {
+				formData.append('pedidosAEliminar', JSON.stringify(pedidos));
 			}
 
-			StorePedidoEditar.limpiar();
+			const response = await fetch(accion, { method: 'POST', body: formData });
+			const result = await response.json();
+			StoreAplicacion.reset();
 			invalidateAll();
+			return result;
 		} catch (error) {
-			console.error('Error al eliminar pedido:', error);
+			console.error(error);
 		}
 	}
 </script>
