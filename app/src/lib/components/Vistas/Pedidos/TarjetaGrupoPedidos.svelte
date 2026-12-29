@@ -81,6 +81,11 @@
 	}
 	function editarPedidoCompleto(grupo: any) {
 		StoreAplicacion.set('modal_editar_pedido', true);
+		StorePedidoEditar.limpiar();
+		if (grupo.some((p) => p.id_oportunidad)) {
+			StoreContextoRelacion.limpiar();
+		}
+		StoreContextoRelacion.limpiar();
 		StorePedidoEditar.pushLista(grupo);
 		if (oportunidades.length === 1) {
 			StoreContextoRelacion.setOportunidad(oportunidades[0]);
@@ -132,27 +137,35 @@
 							>
 								<span>{fasesPedido[pedido.fase]?.actual}</span>
 							</button>
-						{/snippet}
-						{#snippet meta()}{/snippet}
-						{#snippet titulo()}
-							<div class="titulo">
-								<strong>
-									{pedido.catalogo.codigo || 'Sin código'}
-								</strong>
-							</div>
-						{/snippet}
-						{#snippet contenido()}
-							<span class:text-danger={pedido.precio_unitario == null}>
-								{pedido.catalogo.descripcion || 'Sin descripción'}
-								{pedido.cantidad}x
-								{formatMoneda(pedido.precio_unitario, pedido.moneda)}
-							</span>
 							<b class="subtotal">
 								{formatMoneda(
 									(pedido.precio_unitario || 0) * (pedido.cantidad || 0),
 									pedido.moneda
 								)}
 							</b>
+						{/snippet}
+						{#snippet meta()}
+							{#if pedido.id_oportunidad}
+								<a
+									href="/oportunidades/{pedido.id_oportunidad}"
+									onclick={(e) => e.stopPropagation()}
+								>
+									Op {pedido.oportunidades?.clientes?.razon_social ||
+										pedido.oportunidades?.clientes?.nombre_comercial}
+								</a>
+							{/if}
+						{/snippet}
+						{#snippet titulo()}
+							<strong class="codigo">{pedido.catalogo?.codigo || 'Sin código'}</strong>
+							<span>{pedido.catalogo.descripcion}</span>
+						{/snippet}
+						{#snippet contenido()}
+							<span
+								class:text-danger={pedido.precio_unitario == 0 || pedido.precio_unitario == null}
+							>
+								{pedido.cantidad}x
+								{formatMoneda(pedido.precio_unitario, pedido.moneda)}
+							</span>
 						{/snippet}
 					</ItemLista>
 				{/each}
@@ -201,16 +214,6 @@
 
 	.text-danger {
 		color: #ef4444;
-	}
-
-	.acciones-lista {
-		margin-top: 0.5rem;
-	}
-
-	.acciones-fijas {
-		display: flex;
-		justify-content: flex-end;
-		gap: var(--a);
 	}
 
 	button:disabled {

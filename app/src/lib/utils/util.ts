@@ -43,11 +43,11 @@ export function obtenerUnicos<T, K extends keyof T>(lista: T[], llave: K): T[K][
 
 // PEDIDOS
 export const formatMoneda = (val: number | null | undefined, moneda: string = 'USD') => {
-	if (val == null || moneda == null) return 'Sin precio';
+	if (val == null) return 'Sin precio';
 
 	return new Intl.NumberFormat('es-MX', {
 		style: 'currency',
-		currency: moneda,
+		currency: moneda||'USD',
 		currencyDisplay: 'narrowSymbol'
 	}).format(val);
 };

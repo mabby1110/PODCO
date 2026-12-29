@@ -2,7 +2,6 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { fasesOportunidad } from '$lib';
-	import { StoreAplicacion } from '$lib/stores/app/StoreAplicacion.svelte';
 	import { StoreContextoRelacion } from '$lib/stores/pedidos/StoreContextoRelacion.svelte';
 
 	// DATOS DERIVADOS
@@ -41,6 +40,7 @@
 		display: flex;
 		align-items: baseline;
 		gap: var(--y);
+		align-items: center;
 	}
 	.header .titulo {
 		flex-grow: 1;

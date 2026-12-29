@@ -4,6 +4,9 @@
 	import TarjetaContextoOportunidad from './TarjetaContextoOportunidad.svelte';
 	import { StoreAplicacion } from '$lib/stores/app/StoreAplicacion.svelte';
 	import { goto } from '$app/navigation';
+	import FormSelectMotivo from '$lib/components/Formularios/FormSelectMotivo.svelte';
+	import TarjetaAjusteStock from './TarjetaAjusteStock.svelte';
+	import { StorePanelPedidos } from '$lib/stores/pedidos/StorePanelPedidos.svelte';
 
 	let isMaximized = $state(false);
 
@@ -105,6 +108,7 @@
 		isMaximized = false;
 		setTimeout(calculateQuadrant, 0);
 	}
+	async function solicitarStock() {}
 	$effect(() => {
 		if (StorePedidoEditar.modal) {
 			// Resetea las medidas originales al abrir
@@ -133,8 +137,11 @@
 	>
 		<div class="header-actions" onmousedown={onMouseDown}>
 			<div class="custom">
-				<button class="link" onclick={()=>goto('/pedidos')}>Pedidos</button>
-				<button class="link" onclick={()=>goto('/catalogo')}>Catálogo</button>
+				<button class="link" onclick={() => goto('/pedidos')}>Pedidos</button>
+				<button class="link" onclick={() => goto('/catalogo')}>Catálogo</button>
+				<button class="link" onclick={() => StorePanelPedidos.toggle('formulario_ajuste_stock')}
+					>+Stock {StorePanelPedidos.value.formulario_ajuste_stock}</button
+				>
 			</div>
 			<div class="default">
 				<button
@@ -159,8 +166,12 @@
 		</div>
 
 		<div class="contenido">
-			<TarjetaContextoOportunidad />
-			<TarjetaPedidoEditar />
+			{#if StorePanelPedidos.value.formulario_ajuste_stock}
+				<TarjetaAjusteStock />
+			{:else}
+				<TarjetaContextoOportunidad />
+				<TarjetaPedidoEditar />
+			{/if}
 		</div>
 
 		{#if !isMaximized}

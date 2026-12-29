@@ -25,7 +25,7 @@
 	let submitCancel = $state(false);
 </script>
 
-<FormActions action="/oportunidades?/actualizarOportunidad" bind:isOpen>
+<FormActions action="/oportunidades?/update" bind:isOpen>
 	{#snippet hiddenContent()}
 		<input type="hidden" name="id" value={oportunidad.id} />
 	{/snippet}

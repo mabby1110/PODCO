@@ -4,6 +4,7 @@ import { fail, type Actions } from '@sveltejs/kit';
 
 export const actions: Actions = {
 	actualizarPedido: async ({ request, locals: { supabase, user } }) => {
+		console.log('Actualizar pedidos');
 		const formData = await request.formData();
 		const pedidosAActualizar = JSON.parse((formData.get('pedidosAActualizar') as string) || '[]');
 		const pedidosACrear = JSON.parse((formData.get('pedidosACrear') as string) || '[]');
@@ -53,15 +54,17 @@ export const actions: Actions = {
 		// PEDIDOS A CREAR
 		console.log('pedidos a crear: ', pedidosACrear);
 		if (pedidosACrear.length > 0) {
+			const id_agrupacion = generateId('BMS-P');
 			const pedidosParaCrear = pedidosACrear.map((pedido: any) => ({
-				id_producto: pedido.producto.id,
+				id_producto: pedido.catalogo.id,
 				cantidad: pedido.cantidad,
 				moneda: pedido.moneda ?? 'USD',
 				precio_unitario: pedido.precio_unitario ?? 0,
-				id_agrupacion: pedidosAActualizar[0].id_agrupacion,
+				id_agrupacion: pedidosAActualizar[0]?.id_agrupacion??id_agrupacion,
 				id_oportunidad: idOportunidad,
 				fase: idOportunidad ? 2 : 1,
-				id_agente: user.id
+				id_agente: user.id,
+				ref: pedido.ref
 			}));
 
 			const { data: resultCreacion, error: errorCreacion } = await supabase
@@ -297,14 +300,13 @@ export const actions: Actions = {
 		};
 	},
 	eliminar: async ({ request, locals: { supabase } }) => {
-		console.log('\nBorrar Pedido\n');
 		const formData = await request.formData();
 		const id = formData.get('id_pedido') as string;
-		console.log('\n', id);
 
 		if (!id) {
 			return fail(400, { error: 'ID requerido' });
 		}
+
 		const { error } = await supabase.from('pedidos').delete().eq('id', id);
 
 		if (error) {
@@ -312,5 +314,38 @@ export const actions: Actions = {
 		}
 
 		return { success: true };
+	},
+
+	eliminarLista: async ({ request, locals: { supabase } }) => {
+		const formData = await request.formData();
+		const raw = (formData.get('pedidosAEliminar') as string) || '[]';
+
+		let pedidosAEliminar: unknown;
+		try {
+			pedidosAEliminar = JSON.parse(raw);
+		} catch {
+			return fail(400, { error: 'Formato JSON inválido en pedidosAEliminar' });
+		}
+
+		if (!Array.isArray(pedidosAEliminar) || pedidosAEliminar.length === 0) {
+			return fail(400, { error: 'No hay pedidos para eliminar' });
+		}
+
+		// Acepta tanto un array de IDs ['1', '2'] como un array de objetos [{ id: '1' }, { id: '2' }]
+		const ids = pedidosAEliminar
+			.map((item) => (typeof item === 'string' || typeof item === 'number' ? item : item?.id))
+			.filter((id): id is string | number => id !== undefined && id !== null && id !== '');
+
+		if (ids.length === 0) {
+			return fail(400, { error: 'No se encontraron IDs válidos para eliminar' });
+		}
+
+		const { error } = await supabase.from('pedidos').delete().in('id', ids);
+
+		if (error) {
+			return fail(500, { error: error.message });
+		}
+
+		return { success: true, eliminados: ids.length };
 	}
 };

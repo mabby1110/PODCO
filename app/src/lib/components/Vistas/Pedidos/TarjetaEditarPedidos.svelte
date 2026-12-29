@@ -19,7 +19,7 @@
 	let productos = $derived(
 		StorePedidoNuevo.carrito.map((item) => ({
 			...item,
-			producto: page.data.catalogo.find((p) => p.id === item.id)
+			catalogo: page.data.catalogo.find((p) => p.id === item.id)
 		}))
 	);
 	let total = $derived(
@@ -44,7 +44,9 @@
 		pedidos.some((p) => p.moneda == 'USD') && pedidos.some((p) => p.moneda == 'MXN')
 	);
 	// no se puede editar un pedido fase > 2
-	let pedidosNoEditables = $derived(pedidos.filter((p) => Number(p.fase) > 2));
+	let pedidosNoEditables = $derived(
+		pedidos.filter((p) => Number(p.fase) > 2 && Number(p.fase) != 0)
+	);
 	let puedeEditar = $derived(pedidosNoEditables.length == 0);
 
 	/* ACCIONES */
@@ -101,38 +103,44 @@
 			try {
 				/* CONDICIONES */
 				// si un pedido ya tiene una op relacionada arroja un warning para evitar reescribir
-				const tieneOportunidadRelacionada = pedidos.some(
-					(pedido) =>
-						pedido.id_oportunidad !== null &&
-						pedido.id_oportunidad !== StoreContextoRelacion.id_oportunidad
-				);
-				if (tieneOportunidadRelacionada) {
+				if (recuentoOportunidades.length > 1) {
 					const confirmar = window.confirm(
-						'Uno o más pedidos tienen una oportunidad relacionada. ¿Estás seguro de que deseas continuar? Esto podría eliminar las relaciones con oportunidades.'
+						'Más de una oportunidad relacionada. ¿Estás seguro de que deseas continuar? Esto podría eliminar las relaciones con oportunidades.'
 					);
 					if (!confirmar) {
 						actualizando = false;
 						return;
 					}
 				}
-				// si todos los pedidos son borrador
-				const esBorrador = pedidos.some((p) => p.fase == 1);
+
+				// borradores a clonar
+				const borradores = pedidos.filter((p) => p.fase == 1);
+				const pedidosFase2 = pedidos.filter((p) => p.fase == 2);
+
+				const pedidosAActualizar = [...pedidosFase2];
+				const pedidosACrear = [...productos];
+
+				if (borradores.length > 0) {
+					if (StoreContextoRelacion.id_oportunidad) {
+						const borradoresSinId = borradores.map(({ id, ...resto }) => resto);
+						pedidosACrear.push(...borradoresSinId);
+					} else {
+						pedidosAActualizar.push(...borradores);
+					}
+				}
 
 				/* PREPARACION DE LOS DATOS */
 				const formData = new FormData();
-				let accion = '/pedidos?/actualizarPedido';
+				const accion = '/pedidos?/actualizarPedido';
 
-				formData.append('pedidosAActualizar', JSON.stringify(pedidos));
+				formData.append('pedidosAActualizar', JSON.stringify(pedidosAActualizar));
+
 				if (StoreContextoRelacion.id_oportunidad) {
 					formData.append('idOportunidad', StoreContextoRelacion.id_oportunidad);
-					if (esBorrador && StorePedidoNuevo.carrito.length == 0) {
-						// se crea clon para relacionar a op
-						accion = '/documentos?/crearPotencial';
-					}
 				}
-				if (StorePedidoNuevo.carrito.length > 0) {
-					// hay productos para agregar al grupo actual
-					formData.append('pedidosACrear', JSON.stringify(productos));
+
+				if (pedidosACrear.length > 0) {
+					formData.append('pedidosACrear', JSON.stringify(pedidosACrear));
 				}
 
 				const response = await fetch(accion, {
@@ -242,7 +250,7 @@
 			const formData = new FormData();
 			formData.append('pedidosAEliminar', JSON.stringify(pedidos));
 
-			const response = await fetch('/pedidos?/eliminar', { method: 'POST', body: formData });
+			const response = await fetch('/pedidos?/eliminarLista', { method: 'POST', body: formData });
 			const result = await response.json();
 
 			if (!response.ok || result?.type === 'failure') {
@@ -261,7 +269,6 @@
 {#if pedidosNoEditables.length > 0}
 	<p class="estado-vacio">El pedido no se puede editar</p>
 {/if}
-
 <!-- pedidos nuevos -->
 {#if StorePedidoNuevo.carrito.length > 0}
 	<div class="contenedor-grupo milk">
@@ -283,11 +290,11 @@
 		{#each productos as producto}
 			<ItemLista>
 				{#snippet titulo()}
-					<span>{producto.producto.codigo}</span>
+					<span>{producto.catalogo.codigo}</span>
 				{/snippet}
 
 				{#snippet contenido()}
-					<span>{producto.producto.descripcion}</span>
+					<span>{producto.catalogo.descripcion}</span>
 					<input
 						type="number"
 						class="cantidad"
@@ -338,7 +345,7 @@
 							min="0"
 							step="1"
 							title="Cantidad"
-							class="milk"
+							class="cantidad"
 							placeholder="Cantidad"
 							bind:value={pedido.cantidad}
 						/>
@@ -384,16 +391,16 @@
 	{#if StorePedidoEditar.carrito.length > 0 || StorePedidoNuevo.carrito.length > 0}
 		{#if puedeEditar}
 			<div class="edicion">
-				<button
-					class="butter accion"
-					type="button"
-					aria-label="Limpiar"
-					title="Limpiar"
-					onclick={limpiarCarritoCompleto}
-				>
-					<img src="/clean.svg" alt="Limpiar carrito" />
-				</button>
 				{#if StorePedidoEditar.carrito.length > 0 && StorePedidoNuevo.carrito.length == 0}
+					<button
+						class="butter accion rojo"
+						type="button"
+						aria-label="Eliminar"
+						title="Eliminar"
+						onclick={eliminarPedido}
+					>
+						<img src="/remove.svg" alt="Eliminar carrito" />
+					</button>
 					{#if recuentoOportunidades.length > 0}
 						<button
 							class="butter accion rojo"
@@ -415,13 +422,13 @@
 						</button>
 					{/if}
 					<button
-						class="butter accion rojo"
+						class="butter accion"
 						type="button"
-						aria-label="Eliminar"
-						title="Eliminar"
-						onclick={eliminarPedido}
+						aria-label="Limpiar"
+						title="Limpiar"
+						onclick={limpiarCarritoCompleto}
 					>
-						<img src="/remove.svg" alt="Eliminar carrito" />
+						<img src="/clean.svg" alt="Limpiar carrito" />
 					</button>
 				{/if}
 			</div>
@@ -490,6 +497,7 @@
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
+		justify-content: flex-end;
 		gap: 0 var(--a);
 	}
 	.contenedor-acciones .edicion {
@@ -508,5 +516,8 @@
 		color: #94a3b8;
 		font-style: italic;
 		margin-bottom: 1rem;
+	}
+	.cantidad {
+		width: var(--f);
 	}
 </style>

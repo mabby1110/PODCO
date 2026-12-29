@@ -14,6 +14,7 @@ export interface AppState {
     modal_nueva_oportunidad: boolean;
     modal_editar_pedido: boolean;
     modal_nuevo_cliente: boolean;
+    formulario_ajuste_stock: boolean;
     nuevo_cliente: boolean;
 }
 
@@ -31,6 +32,7 @@ const defaultState: AppState = {
     modal_nueva_actividad: false,
     modal_nueva_oportunidad: false,
     modal_nuevo_cliente: false,
+    formulario_ajuste_stock: false,
     nuevo_cliente: false
 };
 

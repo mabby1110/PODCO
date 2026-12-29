@@ -141,40 +141,43 @@
 			<span>Potencial de Venta</span>
 		</button>
 
-		{#each agrupacion.grupo as pedido (pedido.id)}
-			{@const seleccionado = idsSeleccionados.has(pedido.id)}
+		<div class="lista">
+			{#each agrupacion.grupo as pedido (pedido.id)}
+				{@const seleccionado = idsSeleccionados.has(pedido.id)}
 
-			<ItemLista onclick={() => seleccionarPedido(pedido.id)}>
-				{#snippet acciones()}
-					<input
-						class="checkbox"
-						type="checkbox"
-						checked={seleccionado}
-						aria-label="Seleccionar {pedido.catalogo?.codigo || 'pedido'}"
-						onclick={(e) => e.stopPropagation()}
-						onchange={() => seleccionarPedido(pedido.id)}
-					/>
-				{/snippet}
+				<ItemLista onclick={() => seleccionarPedido(pedido.id)}>
+					{#snippet acciones()}
+						<input
+							class="checkbox"
+							type="checkbox"
+							checked={seleccionado}
+							aria-label="Seleccionar {pedido.catalogo?.codigo || 'pedido'}"
+							onclick={(e) => e.stopPropagation()}
+							onchange={() => seleccionarPedido(pedido.id)}
+						/>
+						<b class="subtotal">
+							{formatMoneda(subtotal(pedido), pedido.moneda)}
+						</b>
+					{/snippet}
 
-				{#snippet titulo()}
-					<strong class="codigo">{pedido.catalogo?.codigo || 'Sin código'}</strong>
-				{/snippet}
+					{#snippet titulo()}
+						<strong class="codigo">{pedido.catalogo?.codigo || 'Sin código'}</strong>
+						<span>{pedido.catalogo?.descripcion || 'Sin descripcion'}</span>
+					{/snippet}
 
-				{#snippet contenido()}
-					<span class="ref" class:text-danger={!pedido.ref}>
-						{pedido.ref || 'Sin ref'}
-					</span>
-					<span class="precio" class:text-danger={pedido.precio_unitario == null}>
-						{pedido.cantidad}
-					</span>
-					<span>x</span>
-					<span>{formatMoneda(pedido.precio_unitario, pedido.moneda)}</span>
-					<b class="subtotal">
-						{formatMoneda(subtotal(pedido), pedido.moneda)}
-					</b>
-				{/snippet}
-			</ItemLista>
-		{/each}
+					{#snippet contenido()}
+						<span class="ref" class:text-danger={!pedido.ref}>
+							{pedido.ref || 'Sin ref'}
+						</span>
+						<span class="precio" class:text-danger={pedido.precio_unitario == null}>
+							{pedido.cantidad}
+						</span>
+						<span>x</span>
+						<span>{formatMoneda(pedido.precio_unitario, pedido.moneda)}</span>
+					{/snippet}
+				</ItemLista>
+			{/each}
+		</div>
 
 		{#if monedaMixta}
 			<p class="text-danger">No se pueden mezclar monedas en un mismo grupo.</p>
@@ -192,11 +195,7 @@
 				{#if gruposConSeleccion > 1}
 					<p class="text-danger">Solo se puede cotizar un grupo a la vez.</p>
 				{:else if sinPrecio || sinRef}
-					<button
-						class="alerta-error"
-						type="button"
-						onclick={() => editarPedido(agrupacion.grupo)}
-					>
+					<button class="alerta-error" type="button" onclick={() => editarPedido(agrupacion.grupo)}>
 						<strong>Atención:</strong>
 						<u>Uno o más pedidos seleccionados necesitan más información. Presiona para editar.</u>
 					</button>
@@ -211,6 +210,10 @@
 {/each}
 
 <style>
+	.lista {
+		display: flex;
+		flex-direction: column;
+	}
 	.total {
 		text-align: end;
 	}
