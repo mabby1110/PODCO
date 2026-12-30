@@ -90,13 +90,15 @@
 		gap: var(--a);
 		scroll-margin-top: 30px;
 		margin-bottom: var(--a);
+		z-index: 1;
 	}
 
 	.group-list {
 		display: flex;
 		flex-direction: column;
 		gap: var(--a);
-		max-height: var(--j);
+		min-height: var(--h);
+		height: 50vh;
 		overflow: auto;
 	}
 

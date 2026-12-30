@@ -67,10 +67,10 @@ body {
 	right: 0;
 	background-color: var(--color-background);
 
-	background-image: url('/bombas.svg');
+	/* background-image: url('/bombas.svg');
 	background-position: center;
 	background-repeat: no-repeat;
-	background-size: auto;
+	background-size: auto; */
 }
 h1 {
 	font-size: 2.2rem;

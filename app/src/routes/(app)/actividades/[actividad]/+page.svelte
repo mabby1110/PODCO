@@ -16,6 +16,7 @@
 	let editando = $state(false);
 	let fase = $derived(fasesActividad[actividad.fase == 6 ? 2 : actividad.fase]);
 	const pesos = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
+	const fecha_compromiso = $derived(actividad?.inicio);
 
 	let requisitos = $derived(actividad.requisito_gasto ?? []);
 	let total = $derived(requisitos.reduce((suma, r) => suma + Number(r.monto), 0));
@@ -29,18 +30,17 @@
 					<h1>{actividad.motivo}</h1>
 				</div>
 				<div class="card-meta">
-					<p class="date">{formatDateToReadable(actividad.inicio)}</p>
+					<p class="date">
+						Creado el <strong>{formatDateToReadable(actividad?.fecha_creacion)}</strong>
+					</p>
+					<p class="date">por <strong>{actividad?.agentes?.nombre}</strong></p>
 					<p>|</p>
-					<p>{actividad?.agente?.nombre}</p>
 					<p>Fase: <strong>{fase.actual}</strong></p>
 				</div>
 			</div>
 		{/snippet}
 
 		{#snippet contenido()}
-			<CustomInput action="/actividades?/update" id={actividad.id} {editando}>
-				<DatePicker />
-			</CustomInput>
 			<section>
 				<div class="section-header">
 					<h3>Requisitos Actuales</h3>
@@ -89,6 +89,14 @@
 				{/snippet}
 			</EditableInput>
 
+			<CustomInput action="/actividades?/update" id={actividad.id} {editando}>
+				{#snippet formulario()}
+					<DatePicker />
+				{/snippet}
+				{#snippet contenido()}
+					{formatDateToReadable(fecha_compromiso)}
+				{/snippet}
+			</CustomInput>
 			<EditableInput
 				{editando}
 				id={actividad.id}

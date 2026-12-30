@@ -69,7 +69,9 @@
 				>
 			</div>
 			<div class="card-meta">
-				<p class="date">Creado el <strong>{formatDateToReadable(oportunidad?.fecha_creacion)}</strong></p>
+				<p class="date">
+					Creado el <strong>{formatDateToReadable(oportunidad?.fecha_creacion)}</strong>
+				</p>
 				<p class="date">por <strong>{oportunidad?.agentes?.nombre}</strong></p>
 				<p class="date">|</p>
 				<p>{fase.actual}</p>
@@ -152,7 +154,12 @@
 			id={oportunidad?.id}
 			{editando}
 		>
-			<RequisitoDeGastos />
+			{#snippet formulario()}
+				<RequisitoDeGastos />
+			{/snippet}
+			{#snippet contenido()}
+				sin requisitos solicitados
+			{/snippet}
 		</CustomInput>
 
 		<!-- Potencia de venta & cotizado -->
