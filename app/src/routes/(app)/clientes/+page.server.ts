@@ -1,4 +1,5 @@
 import { generateId } from '$lib/server/google/sheets';
+import { obtenerInvolucrados, registrarEventoSAM } from '$lib/server/sam';
 import { construirDatosCliente } from '$lib/server/supabase/util';
 import { fail, type Actions } from '@sveltejs/kit';
 
@@ -13,7 +14,7 @@ export const actions: Actions = {
 		const clienteData = construirDatosCliente(data);
 
 		// 1. Insertamos en Supabase y recuperamos el objeto creado (.select().single())
-		const { data: clienteCreado, error: errorCliente } = await supabase
+		const { data: result, error: errorCliente } = await supabase
 			.from('clientes')
 			.insert([clienteData])
 			.select()
@@ -22,40 +23,17 @@ export const actions: Actions = {
 		if (errorCliente) {
 			return fail(500, { error: `Error al crear cliente: ${errorCliente.message}` });
 		}
-
-		// 2. Insertamos en el Historial
-		const { data: historialCreado, error: errorHistorial } = await supabase
-			.from('historial')
-			.insert([
-				{
-					id_agente: user.id,
-					tipo_objeto: 'cliente',
-					id_objeto: clienteCreado.id,
-					accion: 'add',
-					cambios: clienteData
-				}
-			])
-			.select()
-			.single();
-
-		if (errorHistorial) {
-			console.error('Fallo al registrar historial:', errorHistorial);
-			// No detenemos la ejecución porque el cliente ya se creó, pero lo registramos.
-		}
-
-		// 3. Filtro e Insert en Notificaciones
-		const idDueño = clienteCreado.id_agente_asignado;
-
-		if (idDueño && idDueño !== user.id && historialCreado) {
-			const { error: errorNotif } = await supabase.from('notificaciones').insert([
-				{
-					id_receptor: idDueño,
-					id_historial: historialCreado.id
-				}
-			]);
-
-			if (errorNotif) console.error('Fallo al registrar notificación:', errorNotif);
-		}
+		
+		// Registro centralizado en SAM (notificarAlAutor ya es true por defecto)
+		await registrarEventoSAM(supabase, {
+			idAgente: user.id,
+			idAutorObjeto: result.id_agente,
+			tipoObjeto: 'clientes',
+			idObjeto: result.id,
+			accion: 'add',
+			cambios: data,
+			destinatarios: obtenerInvolucrados(result)
+		});
 
 		return { success: true };
 	},
@@ -76,7 +54,7 @@ export const actions: Actions = {
 		if (!id) return fail(400, { error: 'ID requerido' });
 
 		const cliente = construirDatosCliente(data, id);
-		const { data: clienteActualizado, error: errorCliente } = await supabase
+		const { data: result, error: errorCliente } = await supabase
 			.from('clientes')
 			.update(cliente)
 			.eq('id', id)
@@ -87,39 +65,16 @@ export const actions: Actions = {
 			return fail(500, { error: `Error al actualizar cliente: ${errorCliente.message}` });
 		}
 
-		// 2. Insertamos en el Historial
-		const { data: historialCreado, error: errorHistorial } = await supabase
-			.from('historial')
-			.insert([
-				{
-					id: generateId('BMS-H'),
-					id_agente: user.id,
-					tipo_objeto: 'clientes',
-					id_objeto: clienteActualizado.id,
-					accion: 'update',
-					cambios: data
-				}
-			])
-			.select()
-			.single();
-
-		if (errorHistorial) console.error('Fallo al registrar historial:', errorHistorial);
-
-		// 3. Filtro e Insert en Notificaciones
-		const idDueño = clienteActualizado.id_agente;
-
-		if (idDueño && idDueño !== user.id && historialCreado) {
-			const { error: errorNotif } = await supabase.from('notificaciones').insert([
-				{
-					id: generateId('BMS-N'),
-					id_agente: idDueño,
-					id_historial: historialCreado.id
-				}
-			]);
-
-			if (errorNotif) console.error('Fallo al registrar notificación:', errorNotif);
-		}
-
+		// Registro centralizado en SAM (notificarAlAutor ya es true por defecto)
+		await registrarEventoSAM(supabase, {
+			idAgente: user.id,
+			idAutorObjeto: result.id_agente,
+			tipoObjeto: 'clientes',
+			idObjeto: result.id,
+			accion: 'add',
+			cambios: data,
+			destinatarios: obtenerInvolucrados(result)
+		});
 		return { success: true };
 	},
 
