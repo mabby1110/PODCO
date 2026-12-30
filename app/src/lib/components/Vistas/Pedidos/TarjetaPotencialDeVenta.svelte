@@ -1,5 +1,32 @@
-<!-- SelecciónCotizacion.svelte -->
-<script lang="ts">
+<script
+	lang="ts"
+	generics="
+		TPedido extends {
+			id: string;
+			fase: number | null;
+			id_agrupacion: string | null;
+			id_cotizacion: string | null;
+			precio_unitario: number | null;
+			cantidad: number;
+			moneda: string | null;
+			ref?: string | null;
+			catalogo?: {
+				codigo?: string | null;
+				descripcion?: string | null;
+			} | null;
+			observaciones?: string | null;
+		},
+		TOportunidad extends {
+			id: string;
+			pedidos?: TPedido[] | null;
+			clientes?: {
+				nombre_comercial?: string | null;
+				razon_social?: string | null;
+				contactos?: Array<{ nombre: string }> | null;
+			} | null;
+		}
+	"
+>
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { fasesPedido } from '$lib';
@@ -11,35 +38,20 @@
 	import CrearCotizacion from '../Documentos/CrearCotizacion.svelte';
 	import ItemLista from '$lib/components/Tarjetas/ItemLista.svelte';
 
-	interface Pedido {
-		id: string;
-		fase: number | null;
-		id_agrupacion: string | null;
-		id_cotizacion: string | null;
-		precio_unitario: number | null;
-		cantidad: number;
-		moneda: string | null;
-		ref?: string | null;
-		catalogo?: { codigo?: string | null } | null;
-	}
-
-	interface Grupo {
+	interface Grupo<T> {
 		nombre_grupo: string;
-		grupo: Pedido[];
+		grupo: T[];
 	}
 
-	interface Oportunidad {
-		id: string;
-		pedidos?: Pedido[];
-		clientes?: {
-			nombre_comercial?: string | null;
-			razon_social?: string | null;
-		} | null;
-	}
+	// --- Props ---
+	let { oportunidad }: { oportunidad: TOportunidad } = $props();
 
-	let { oportunidad }: { oportunidad: Oportunidad } = $props();
+	// --- Estado local para ediciones sin mutar la prop `oportunidad` ---
+	let observacionesLocales = $state<Record<string, string>>({});
 
-	const potencialVenta = $derived.by(() => {
+	// --- Derivados de negocio ---
+	// 1. Filtra pedidos únicos en fase 2 (Potencial de Venta) sin cotización previa
+	const potencialVenta = $derived.by<TPedido[]>(() => {
 		const vistos = new Set<string>();
 		return (oportunidad.pedidos ?? []).filter((p) => {
 			if (p.fase !== 2 || p.id_cotizacion != null || vistos.has(p.id)) return false;
@@ -48,8 +60,9 @@
 		});
 	});
 
-	const grupos = $derived.by<Grupo[]>(() => {
-		const mapa = new Map<string, Grupo>();
+	// 2. Agrupa los pedidos elegibles por `id_agrupacion`
+	const grupos = $derived.by<Grupo<TPedido>[]>(() => {
+		const mapa = new Map<string, Grupo<TPedido>>();
 		for (const pedido of potencialVenta) {
 			const nombre_grupo = pedido.id_agrupacion || 'Sin grupo';
 			const existente = mapa.get(nombre_grupo);
@@ -59,16 +72,26 @@
 		return [...mapa.values()];
 	});
 
-	const idsSeleccionados = $derived(new Set(StoreCotizado.carrito.map((item) => item.id)));
+	// 3. Estado de selección sincronizado con StoreCotizado
+	const idsSeleccionados = $derived(
+		new Set<string>(StoreCotizado.carrito.map((item: { id: string }) => item.id))
+	);
+
 	const gruposConSeleccion = $derived(
 		grupos.filter((g) => g.grupo.some((p) => idsSeleccionados.has(p.id))).length
 	);
 
+	// --- Sincronización de efectos ---
+	// Limpia selección y borradores locales al cambiar de oportunidad
 	$effect(() => {
 		oportunidad.id;
-		untrack(() => StoreCotizado.limpiar());
+		untrack(() => {
+			StoreCotizado.limpiar();
+			observacionesLocales = {};
+		});
 	});
 
+	// Retira del carrito pedidos que dejaron de ser cotizables tras una recarga
 	$effect(() => {
 		const vigentes = new Set(potencialVenta.map((p) => p.id));
 		untrack(() => {
@@ -78,15 +101,20 @@
 		});
 	});
 
-	function seleccionarPedido(id: string) {
-		if (idsSeleccionados.has(id)) StoreCotizado.pop(id);
-		else StoreCotizado.push(id);
+	// --- Helpers de lectura y formato ---
+	function obtenerObservacion(pedido: TPedido): string {
+		return observacionesLocales[pedido.id] ?? pedido.observaciones ?? '';
 	}
 
-	function seleccionarGrupo(grupo: Pedido[]) {
-		const pendientes = grupo.filter((p) => !idsSeleccionados.has(p.id));
-		if (pendientes.length === 0) grupo.forEach((p) => StoreCotizado.pop(p.id));
-		else StoreCotizado.pushLista(pendientes);
+	function actualizarObservacion(id: string, valor: string) {
+		observacionesLocales[id] = valor;
+	}
+
+	function conObservacionesActualizadas(pedidos: TPedido[]): TPedido[] {
+		return pedidos.map((p) => ({
+			...p,
+			observaciones: obtenerObservacion(p) || null
+		}));
 	}
 
 	function normalizarMoneda(moneda: string | null | undefined): string {
@@ -95,12 +123,12 @@
 		return m === 'MX' ? 'MXN' : m;
 	}
 
-	function subtotal(pedido: Pedido): number | null {
+	function subtotal(pedido: TPedido): number | null {
 		if (pedido.precio_unitario == null) return null;
 		return pedido.precio_unitario * pedido.cantidad;
 	}
 
-	function formatMoneda(val: number | null | undefined, moneda: string | null = 'USD') {
+	function formatMoneda(val: number | null | undefined, moneda: string | null = 'USD'): string {
 		if (val == null) return 'Sin precio';
 		return new Intl.NumberFormat('es-MX', {
 			style: 'currency',
@@ -109,10 +137,24 @@
 		}).format(val);
 	}
 
-	async function editarPedido(grupo: Pedido[]) {
+	// --- Acciones de usuario ---
+	// Nota: `push` recibe el objeto `pedido` completo para mantener consistencia con `pushLista`.
+	// Si tu `StoreCotizado.push` espera solo un ID, cámbialo en el store para guardar objetos o usa `pushLista([pedido])`.
+	function togglePedido(pedido: TPedido) {
+		if (idsSeleccionados.has(pedido.id)) StoreCotizado.pop(pedido.id);
+		else StoreCotizado.pushLista([pedido]);
+	}
+
+	function toggleGrupo(grupo: TPedido[]) {
+		const pendientes = grupo.filter((p) => !idsSeleccionados.has(p.id));
+		if (pendientes.length === 0) grupo.forEach((p) => StoreCotizado.pop(p.id));
+		else StoreCotizado.pushLista(pendientes);
+	}
+
+	async function editarPedido(grupo: TPedido[]) {
 		StorePedidoEditar.limpiar();
 		StorePedidoNuevo.limpiar();
-		StorePedidoEditar.pushLista(grupo);
+		StorePedidoEditar.pushLista(conObservacionesActualizadas(grupo));
 		StoreContextoRelacion.setOportunidad(oportunidad.id);
 		await goto('/pedidos');
 		StoreAplicacion.set('modal_editar_pedido', true);
@@ -145,7 +187,7 @@
 			{#each agrupacion.grupo as pedido (pedido.id)}
 				{@const seleccionado = idsSeleccionados.has(pedido.id)}
 
-				<ItemLista onclick={() => seleccionarPedido(pedido.id)}>
+				<ItemLista onclick={() => togglePedido(pedido)}>
 					{#snippet acciones()}
 						<input
 							class="checkbox"
@@ -153,7 +195,7 @@
 							checked={seleccionado}
 							aria-label="Seleccionar {pedido.catalogo?.codigo || 'pedido'}"
 							onclick={(e) => e.stopPropagation()}
-							onchange={() => seleccionarPedido(pedido.id)}
+							onchange={() => togglePedido(pedido)}
 						/>
 						<b class="subtotal">
 							{formatMoneda(subtotal(pedido), pedido.moneda)}
@@ -162,7 +204,7 @@
 
 					{#snippet titulo()}
 						<strong class="codigo">{pedido.catalogo?.codigo || 'Sin código'}</strong>
-						<span>{pedido.catalogo?.descripcion || 'Sin descripcion'}</span>
+						<span>{pedido.catalogo?.descripcion || 'Sin descripción'}</span>
 					{/snippet}
 
 					{#snippet contenido()}
@@ -174,36 +216,56 @@
 						</span>
 						<span>x</span>
 						<span>{formatMoneda(pedido.precio_unitario, pedido.moneda)}</span>
+
+						<!-- Evita mutar la prop y detiene burbujeo hacia ItemLista -->
+						<input
+							type="text"
+							title="Observaciones"
+							class="observaciones"
+							placeholder="Observaciones (opcional)"
+							value={obtenerObservacion(pedido)}
+							onclick={(e) => e.stopPropagation()}
+							onkeydown={(e) => e.stopPropagation()}
+							oninput={(e) => actualizarObservacion(pedido.id, e.currentTarget.value)}
+						/>
 					{/snippet}
 				</ItemLista>
 			{/each}
 		</div>
-
-		{#if monedaMixta}
-			<p class="text-danger">No se pueden mezclar monedas en un mismo grupo.</p>
-		{:else}
-			<h1 class="total">
-				<button class="link" type="button" onclick={() => seleccionarGrupo(agrupacion.grupo)}>
-					{formatMoneda(totalGrupo, monedaGrupo)}
-					{monedaGrupo}
-				</button>
-			</h1>
-		{/if}
 
 		<div class="acciones-panel">
 			{#if algunSeleccionado && !monedaMixta}
 				{#if gruposConSeleccion > 1}
 					<p class="text-danger">Solo se puede cotizar un grupo a la vez.</p>
 				{:else if sinPrecio || sinRef}
-					<button class="alerta-error" type="button" onclick={() => editarPedido(agrupacion.grupo)}>
+					<button
+						class="alerta-error"
+						type="button"
+						onclick={() => editarPedido(agrupacion.grupo)}
+					>
 						<strong>Atención:</strong>
 						<u>Uno o más pedidos seleccionados necesitan más información. Presiona para editar.</u>
 					</button>
 				{:else}
-					<CrearCotizacion tipo="docs_cotizaciones" {oportunidad} required />
+					<CrearCotizacion
+						{oportunidad}
+						pedidosACrear={conObservacionesActualizadas(seleccionadosGrupo)}
+						required
+					/>
 				{/if}
 			{/if}
 		</div>
+
+		{#if monedaMixta}
+			<p class="text-danger">No se pueden mezclar monedas en un mismo grupo.</p>
+		{:else}
+			<h1 class="total">
+				<button class="link" type="button" onclick={() => toggleGrupo(agrupacion.grupo)}>
+					{formatMoneda(totalGrupo, monedaGrupo)}
+					{monedaGrupo}
+				</button>
+			</h1>
+		{/if}
 	</div>
 {:else}
 	<p class="estado-vacio">No hay pedidos pendientes por cotizar en esta oportunidad.</p>

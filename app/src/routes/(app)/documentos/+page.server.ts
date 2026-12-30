@@ -86,6 +86,7 @@ export const actions: Actions = {
 		}
 	},
 	crearCotizacion: async ({ request, locals: { supabase, user } }) => {
+		console.log('Subir cotizacion: \n');
 		const formData = await request.formData();
 		const cliente_final = formData.get('cliente_final') as string;
 		const atencion = formData.get('atencion') as string;
@@ -93,7 +94,6 @@ export const actions: Actions = {
 		const promesa_entrega = formData.get('promesa_entrega') as string;
 		const condiciones_pago = formData.get('condiciones_pago') as string;
 		const forma_embarque = formData.get('forma_embarque') as string;
-		console.log('Subir cotizacion: \n', formData);
 		try {
 			// PEDIDOS A CREAR
 			if (pedidosACrear.length > 0) {
@@ -113,7 +113,8 @@ export const actions: Actions = {
 					id_agrupacion,
 					cliente_final: cliente_final || '',
 					atencion: atencion || '',
-					id_agente: user.id
+					id_agente: user.id,
+					observaciones: pedido.observaciones || null
 				}));
 
 				console.log('pedidos a crear: ', pedidosParaCrear);

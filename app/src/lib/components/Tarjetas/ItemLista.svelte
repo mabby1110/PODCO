@@ -58,5 +58,7 @@
 	}
 	.contenido {
 		display: flex;
+		gap: var(--a);
+		align-items: baseline;
 	}
 </style>

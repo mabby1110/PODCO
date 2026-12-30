@@ -85,7 +85,6 @@
 		if (grupo.some((p) => p.id_oportunidad)) {
 			StoreContextoRelacion.limpiar();
 		}
-		StoreContextoRelacion.limpiar();
 		StorePedidoEditar.pushLista(grupo);
 		if (oportunidades.length === 1) {
 			StoreContextoRelacion.setOportunidad(oportunidades[0]);

@@ -55,14 +55,12 @@
 				/>
 				<DatePicker />
 			{:else if fase.id_fase == 2}
+				<input type="hidden" name="fecha_analisis" value={new Date().toISOString()} />
 				{#if !canSubmit}
 					<p class="alerta-error">
 						No puedes avanzar porque no has hecho cotizacion/es: {cotizaciones.length}
 					</p>
 				{/if}
-				<input type="hidden" name="fecha_analisis" value={new Date().toISOString()} />
-				<input type="hidden" name="fecha_venta" value={new Date().toISOString()} />
-
 				<FormInput
 					label="Análisis"
 					name="analisis"
@@ -72,6 +70,7 @@
 				/>
 				<DatePicker title="Fecha seguimiento o Expiración" />
 			{:else if fase.id_fase == 3}
+				<input type="hidden" name="fecha_negociacion" value={new Date().toISOString()} />
 				<FormInput
 					label={fase.actual}
 					name="nuevaHistoria"
