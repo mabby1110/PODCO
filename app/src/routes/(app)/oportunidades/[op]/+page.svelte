@@ -167,9 +167,6 @@
 
 					<div class="section-content">
 						<Cotizaciones {oportunidad} />
-						<!-- {#if oportunidad.pedidos.length > 0}
-							<TarjetaPedidoCotizado {oportunidad} disable />
-						{/if} -->
 					</div>
 				</section>
 			{/if}
@@ -196,9 +193,7 @@
 				</div>
 
 				<div class="section-content">
-					<!-- {#if oportunidad.pedidos.length > 0}
-						<TarjetaPedidoCotizado {oportunidad} />
-					{/if} -->
+					<Cotizaciones {oportunidad} />
 				</div>
 			</section>
 			<section class="occ">

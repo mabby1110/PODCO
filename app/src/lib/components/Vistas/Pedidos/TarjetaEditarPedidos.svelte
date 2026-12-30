@@ -255,8 +255,6 @@
 
 			if (pedidosNoBorrables) {
 				accion = '/pedidos?/descartar';
-				// Si solo quieres descartar los que no son borrador, filtra aquí:
-				// const objetivos = pedidos.filter((p) => p.fase > 1);
 				formData.append('pedidosAActualizar', JSON.stringify(pedidos));
 			} else {
 				formData.append('pedidosAEliminar', JSON.stringify(pedidos));
