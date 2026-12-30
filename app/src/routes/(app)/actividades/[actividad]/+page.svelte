@@ -7,6 +7,7 @@
 	import EditableInput from '$lib/components/Formularios/EditableInput.svelte';
 	import RequisitoDeGastos from '$lib/components/Formularios/RequisitoDeGastos.svelte';
 	import Card from '$lib/components/Tarjetas/Card.svelte';
+	import ItemLista from '$lib/components/Tarjetas/ItemLista.svelte';
 	import ActivityActions from '$lib/components/Vistas/Actividad/ActivityActions.svelte';
 	import { formatDateToReadable } from '$lib/utils/util';
 
@@ -41,39 +42,6 @@
 		{/snippet}
 
 		{#snippet contenido()}
-			<section>
-				<div class="section-header">
-					<h3>Requisitos Actuales</h3>
-				</div>
-				<div class="section-content">
-					{#if editando}
-						<CustomInput action="/actividades?/update" id={actividad.id} {editando}>
-							<RequisitoDeGastos
-								llaves={['hospedaje', 'alimentos', 'casetas', 'gasolina', 'otro']}
-								name="requisito_gasto"
-								requisito_gasto={actividad.requisito_gasto}
-							/>
-						</CustomInput>
-					{:else}
-						<div class="pan honey">
-							{#each requisitos as requisito, i (i)}
-								<p>
-									{requisito.concepto}: {pesos.format(requisito.monto)}
-									{#if requisito.observaciones}
-										<small>({requisito.observaciones})</small>
-									{/if}
-								</p>
-							{:else}
-								<p>Sin requisitos registrados.</p>
-							{/each}
-
-							{#if requisitos.length}
-								<h3>Total: {pesos.format(total)}</h3>
-							{/if}
-						</div>
-					{/if}
-				</div>
-			</section>
 			<EditableInput
 				{editando}
 				id={actividad.id}
@@ -82,19 +50,66 @@
 				type="textarea"
 				value={actividad.objetivo}
 				action="/actividades?/update"
-				placeholder="Objetivo"
+				placeholder="Acciones concretas a realizar"
 			>
 				{#snippet header()}
 					<input type="hidden" name="id" value={actividad.id} />
 				{/snippet}
 			</EditableInput>
 
-			<CustomInput action="/actividades?/update" id={actividad.id} {editando}>
+			<CustomInput
+				label={editando ? 'Postergar' : 'Fecha de compromiso'}
+				action="/actividades?/update"
+				id={actividad.id}
+				{editando}
+			>
 				{#snippet formulario()}
 					<DatePicker />
 				{/snippet}
 				{#snippet contenido()}
 					{formatDateToReadable(fecha_compromiso)}
+				{/snippet}
+			</CustomInput>
+			<CustomInput
+				label="Requisito de gasto"
+				action="/actividades?/update"
+				id={actividad?.id}
+				{editando}
+			>
+				{#snippet formulario()}
+					<RequisitoDeGastos
+						llaves={['hospedaje', 'alimentos', 'casetas', 'gasolina', 'otro']}
+						name="requisito_gasto"
+						requisito_gasto={actividad.requisito_gasto}
+					/>
+				{/snippet}
+				{#snippet contenido()}
+					{#if requisitos.length}
+						<div class="pan honey requisitos">
+							{#each requisitos as requisito, i (i)}
+								<ItemLista>
+									{#snippet acciones()}
+										<p>
+											{requisito.concepto}:
+										</p>
+										<p>
+											{#if requisito.observaciones}
+												<small>({requisito.observaciones})</small>
+											{/if}
+										</p>
+										<p>
+											{pesos.format(requisito.monto)}
+										</p>
+									{/snippet}
+								</ItemLista>
+							{/each}
+							{#if requisitos.length}
+								<h3 class="resumen">Total: {pesos.format(total)}</h3>
+							{/if}
+						</div>
+					{:else}
+						<p>Sin requisitos registrados.</p>
+					{/if}
 				{/snippet}
 			</CustomInput>
 			<EditableInput

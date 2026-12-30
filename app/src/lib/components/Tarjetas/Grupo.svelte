@@ -98,7 +98,8 @@
 		flex-direction: column;
 		gap: var(--a);
 		min-height: var(--h);
-		height: 50vh;
+		height: 100%;
+		max-height: 76vh;
 		overflow: auto;
 	}
 

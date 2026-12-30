@@ -88,7 +88,7 @@
 			type="textarea"
 			value={oportunidad?.objetivo}
 			action="/oportunidades?/update"
-			placeholder="Objetivo"
+			placeholder="Acciones concretas a realizar"
 		>
 			{#snippet header()}
 				<input type="hidden" name="id" value={oportunidad?.id} />
@@ -155,10 +155,14 @@
 			{editando}
 		>
 			{#snippet formulario()}
-				<RequisitoDeGastos />
+				<RequisitoDeGastos
+					llaves={['hospedaje', 'alimentos', 'casetas', 'gasolina', 'otro']}
+					name="requisito_gasto"
+					requisito_gasto={oportunidad.requisito_gasto}
+				/>
 			{/snippet}
 			{#snippet contenido()}
-				sin requisitos solicitados
+				<p>Sin requisitos registrados.</p>
 			{/snippet}
 		</CustomInput>
 

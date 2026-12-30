@@ -164,6 +164,9 @@ button img {
 	gap: var(--a);
 	width: max(100%, var(--h));
 }
+.pan .resumen {
+	align-self: flex-end;
+}
 .badge {
 	all: unset;
 	border-radius: 99px;

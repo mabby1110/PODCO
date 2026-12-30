@@ -9,7 +9,7 @@
 		acciones,
 		style = ''
 	}: {
-		titulo: Snippet;
+		titulo?: Snippet;
 		contenido?: Snippet;
 		meta?: Snippet;
 		acciones?: Snippet;
@@ -32,11 +32,11 @@
 				<div class="titulo">
 					{@render titulo()}
 				</div>
-				{#if meta}
-					<div class="meta">
-						{@render meta()}
-					</div>
-				{/if}
+			{/if}
+			{#if meta}
+				<div class="meta">
+					{@render meta()}
+				</div>
 			{/if}
 		</div>
 		{#if contenido}
@@ -59,5 +59,4 @@
 	.contenido {
 		display: flex;
 	}
-
 </style>
