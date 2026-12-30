@@ -30,6 +30,9 @@
 			isSubmitting = false;
 		};
 	}
+	function startEditing() {
+		editando = true;
+	}
 </script>
 
 {#if editando}
@@ -42,6 +45,9 @@
 				</div>
 			{/if}
 			<div class="section-content">
+				<button class="jelly rojo accion" type="button" onclick={() => (editando = !editando)}
+					>✕</button
+				>
 				{@render formulario?.()}
 
 				<button
@@ -63,8 +69,20 @@
 				<h3>{label}:</h3>
 			</div>
 		{/if}
-		<div class="section-content">
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div class="section-content editable" ondblclick={startEditing} title="Doble clic para editar">
 			{@render contenido?.()}
 		</div>
 	</section>
 {/if}
+
+<style>
+	.editable {
+		cursor: pointer;
+		border-radius: 4px;
+		padding: 4px;
+	}
+	.editable:hover {
+		background: rgba(255, 255, 255, 0.08);
+	}
+</style>
