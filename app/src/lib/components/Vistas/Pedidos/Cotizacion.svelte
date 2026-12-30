@@ -6,6 +6,7 @@
 		descripcion?: string | null;
 		cantidad: number;
 		precio_unitario: number | null;
+		observaciones?: string | null;
 	};
 
 	export type DatoContacto = {
@@ -140,6 +141,7 @@
 			descripcion: String(
 				p.descripcion || p.catalogo?.descripcion || p.catalogo?.codigo || p.observaciones || ''
 			),
+			observaciones: p.observaciones,
 			cantidad: Number(p.cantidad) || 0,
 			precio_unitario: Number(p.precio_unitario) || 0
 		}))
@@ -331,7 +333,7 @@
 											<tr>
 												<td class="col-no text-center">{i + 1}</td>
 												<td class="col-cant text-center">{partida.cantidad}</td>
-												<td class="col-desc text-center">{partida.descripcion}</td>
+												<td class="col-desc text-center">{partida.descripcion} @ {partida.observaciones}</td>
 												<td class="col-precio text-center">{moneda(partida.precio_unitario)}</td>
 												<td class="col-total text-center">
 													{moneda(partida.cantidad * partida.precio_unitario)}

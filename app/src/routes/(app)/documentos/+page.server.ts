@@ -97,6 +97,7 @@ export const actions: Actions = {
 		try {
 			// PEDIDOS A CREAR
 			if (pedidosACrear.length > 0) {
+				console.log('pedidos a crear: ', pedidosACrear);
 				const id_agrupacion = generateId('BMS-P');
 
 				const pedidosParaCrear = pedidosACrear.map((pedido: any) => ({
@@ -117,7 +118,6 @@ export const actions: Actions = {
 					observaciones: pedido.observaciones || null
 				}));
 
-				console.log('pedidos a crear: ', pedidosParaCrear);
 				const { data: result, error: errorCreacion } = await supabase
 					.from('pedidos')
 					.insert(pedidosParaCrear)

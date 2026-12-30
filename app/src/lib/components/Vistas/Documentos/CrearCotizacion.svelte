@@ -28,13 +28,7 @@
 		'DED - Flete dedicado (unidad completa exclusiva)'
 	];
 
-	const PROMESAS_ENTREGA = [
-		'2 semanas',
-		'4 semanas',
-		'6 semanas',
-		'8 semanas',
-		'12 semanas'
-	];
+	const PROMESAS_ENTREGA = ['2 semanas', '4 semanas', '6 semanas', '8 semanas', '12 semanas'];
 
 	// --- Props tipadas con genéricos ---
 	interface Props {
@@ -81,19 +75,19 @@
 		try {
 			const formData = new FormData(form);
 			formData.append('pedidosACrear', JSON.stringify(pedidosACrear));
-
+			console.log(pedidosACrear);
 			const response = await fetch('/documentos?/crearCotizacion', {
 				method: 'POST',
 				body: formData
 			});
 
-			if (!response.ok) {
-				errorMsg = await response.text();
-				console.error('Error al crear cotización:', errorMsg);
-				return;
-			}
+			// if (!response.ok) {
+			// 	errorMsg = await response.text();
+			// 	console.error('Error al crear cotización:', errorMsg);
+			// 	return;
+			// }
 
-			await invalidateAll();
+			// await invalidateAll();
 		} catch (error) {
 			console.error('Error de red al crear cotización:', error);
 			errorMsg = 'No se pudo guardar la cotización. Intenta de nuevo.';

@@ -6,6 +6,7 @@ import puppeteer from 'puppeteer';
 
 type PartidaPdf = {
 	descripcion: string;
+	observaciones: string;
 	cantidad: number;
 	precio_unitario: number;
 };
@@ -59,8 +60,8 @@ function normalizarPartidas(raw: unknown[]): PartidaPdf[] {
 		const partida = (item ?? {}) as Record<string, unknown>;
 		const catalogo = (partida.catalogo ?? {}) as Record<string, unknown>;
 		return {
-			descripcion: String(
-				partida.descripcion || catalogo.descripcion || partida.observaciones || ''
+			descripcion: String(partida.descripcion || catalogo.descripcion || '').concat(
+				` @ ${escapeHtml(partida.observaciones)}`
 			),
 			cantidad: numero(partida.cantidad),
 			precio_unitario: numero(partida.precio_unitario)
@@ -453,7 +454,6 @@ function buildHtmlContent(data: {
 				<tr>
 					<td class="etiqueta-cond">Condiciones de pago:</td>
 					<td class="valor-cond"><strong>${escapeHtml(data.condicionesPago)}</strong></td>
-					<td class="extra-cond">DIAS DE CREDITO</td>
 				</tr>
 			</tbody>
 		</table>
