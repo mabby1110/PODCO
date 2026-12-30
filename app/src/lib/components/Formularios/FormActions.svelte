@@ -42,8 +42,6 @@
 				await update({ reset: true });
 				alert('actualizado con exito');
 			}
-
-			await invalidateAll();
 		};
 	}
 </script>

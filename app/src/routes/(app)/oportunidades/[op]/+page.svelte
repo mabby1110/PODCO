@@ -33,6 +33,7 @@
 	const potencial_venta = $derived(oportunidad?.pedidos?.some((p) => p.fase == 2) ?? false);
 	const cotizaciones = $derived(oportunidad?.pedidos?.some((p) => p.fase == 3) ?? false);
 	const ventas = $derived(oportunidad?.pedidos?.filter((p) => p.fase == 4) ?? []);
+	const fecha_compromiso = $derived(oportunidad?.inicio);
 	let fase = $derived(oportunidad ? fasesOportunidad[oportunidad.fase] : undefined);
 	let editando = $state(false);
 
@@ -41,7 +42,7 @@
 		StorePedidoEditar.limpiar();
 		StorePedidoNuevo.limpiar();
 		StoreContextoRelacion.setOportunidad(oportunidad.id);
-		StorePedidoEditar.pushLista(oportunidad.pedidos.filter((p) => p.id_cotizacion == null));
+		StorePedidoEditar.pushLista(oportunidad.pedidos.filter((p) => p.fase == 2));
 		await goto('/pedidos');
 		StoreAplicacion.set('modal_editar_pedido', true);
 	}
@@ -68,9 +69,8 @@
 				>
 			</div>
 			<div class="card-meta">
-				<p class="date">{formatDateToReadable(oportunidad?.inicio)}</p>
-				<p class="date">|</p>
-				<p>{oportunidad?.agentes?.nombre}</p>
+				<p class="date">Creado el <strong>{formatDateToReadable(oportunidad?.fecha_creacion)}</strong></p>
+				<p class="date">por <strong>{oportunidad?.agentes?.nombre}</strong></p>
 				<p class="date">|</p>
 				<p>{fase.actual}</p>
 			</div>
@@ -92,6 +92,21 @@
 				<input type="hidden" name="id" value={oportunidad?.id} />
 			{/snippet}
 		</EditableInput>
+
+		<CustomInput
+			label={editando ? 'Postergar' : 'Fecha de compromiso'}
+			action="/oportunidades?/update"
+			id={oportunidad?.id}
+			{editando}
+		>
+			{#snippet formulario()}
+				<DatePicker />
+			{/snippet}
+			{#snippet contenido()}
+				{formatDateToReadable(fecha_compromiso)}
+			{/snippet}
+		</CustomInput>
+
 		<FormEditableContact
 			lista={oportunidad?.clientes.contactos}
 			id={oportunidad?.clientes.id}
@@ -140,10 +155,6 @@
 			<RequisitoDeGastos />
 		</CustomInput>
 
-		<CustomInput label="Postergar" action="/oportunidades?/update" id={oportunidad?.id} {editando}>
-			<DatePicker />
-		</CustomInput>
-
 		<!-- Potencia de venta & cotizado -->
 		{#if fase.id_fase == 2}
 			<section>
@@ -154,9 +165,8 @@
 				<div class="section-content">
 					{#if potencial_venta}
 						<TarjetaPotencialDeVenta {oportunidad} />
-					{:else}
-						<button class="butter" onclick={relacionarPedido}>+Potencial de venta</button>
 					{/if}
+					<button class="butter" onclick={relacionarPedido}>+Potencial de venta</button>
 				</div>
 			</section>
 			{#if cotizaciones}
@@ -182,9 +192,8 @@
 				<div class="section-content">
 					{#if potencial_venta}
 						<TarjetaPotencialDeVenta {oportunidad} />
-					{:else}
-						<button class="butter" onclick={relacionarPedido}>+Potencial de venta</button>
 					{/if}
+					<button class="butter" onclick={relacionarPedido}>+Potencial de venta</button>
 				</div>
 			</section>
 			<section>

@@ -7,8 +7,6 @@
 	import CSTarjetaActividad from './CSTarjetaActividad.svelte';
 	import CSTarjetaOportunidad from './CSTarjetaOportunidad.svelte';
 	import { filterData, sortData } from '$lib/utils/ModList';
-	import { arrowScroll } from '$lib/actions/keyboardScroll';
-	import { formatDateToReadable } from '$lib/utils/util';
 
 	let { oportunidades, actividades } = $derived(page.data);
 	let allActivities = $derived(oportunidades.concat(actividades));
@@ -119,7 +117,6 @@
 	<div
 		class="calendar-grid-container"
 		bind:clientHeight={containerHeight}
-		use:arrowScroll={{ step: 40, enabled: !expandedEventId }}
 	>
 		<div class="calendar-grid">
 			{#each weekdays as day, i (day)}

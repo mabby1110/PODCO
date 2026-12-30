@@ -152,7 +152,7 @@
 	.content {
 		flex-grow: 1;
 		display: flex;
-		align-items: center;
+		align-items: flex-start;
 		gap: 8px;
 	}
 	input,

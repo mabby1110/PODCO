@@ -298,8 +298,7 @@ section .section-content {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--a);
-	align-items: flex-end;
-	min-width: var(--h);
+	min-width: var(--g);
 }
 section .section-block {
 	width: 100%;

@@ -8,13 +8,15 @@
 		action = '/clientes?/updateClient',
 		editando = false,
 		label,
-		children
+		formulario,
+		contenido
 	}: {
 		id: string;
 		action?: string;
 		editando?: boolean;
 		label?: string;
-		children?: Snippet;
+		formulario?: Snippet;
+		contenido?: Snippet;
 	} = $props();
 
 	let isSubmitting = $state(false);
@@ -40,9 +42,7 @@
 				</div>
 			{/if}
 			<div class="section-content">
-				{#if children}
-					{@render children()}
-				{/if}
+				{@render formulario?.()}
 
 				<button
 					type="submit"
@@ -56,4 +56,15 @@
 			</div>
 		</section>
 	</form>
+{:else}
+	<section>
+		{#if label}
+			<div class="section-header">
+				<h3>{label}:</h3>
+			</div>
+		{/if}
+		<div class="section-content">
+			{@render contenido?.()}
+		</div>
+	</section>
 {/if}

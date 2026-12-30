@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 	import NavButton from '../Acciones/NavButton.svelte';
-	import { arrowScroll } from '$lib/actions/keyboardScroll';
 	import { StoreAplicacion } from '$lib/stores/app/StoreAplicacion.svelte';
 	import { page } from '$app/state';
 
@@ -41,7 +40,6 @@
 	class="vista"
 	class:grid
 	class:fullscreen
-	use:arrowScroll={{ step: 40, enabled: true }}
 >
 	{#if estadisticas && show_estadisticas}
 		<div class="portada">
